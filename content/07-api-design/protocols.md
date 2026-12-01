@@ -1,3 +1,15 @@
+```flow
+{"title": "Placing an order: wait, retry, or hand it off",
+ "nodes": {"app": "📱 App@0,50", "api": "🖥️ Order service@38,50", "pay": "💳 Payment service@92,8", "q": "📨 Queue@70,92", "mail": "✉️ Email worker@100,60"},
+ "steps": [
+  {"t": "Synchronous call", "tag": "idea", "s": "The order service calls payment and **waits** for the answer before replying. Simple, but the user waits for both.", "go": ["app>api: place order", "api>pay: charge ₹450", "pay>api: ok", "api>app: confirmed"]},
+  {"t": "Slow dependency", "tag": "problem", "s": "Payment is having a bad minute. Without a timeout, the order service's threads all pile up waiting.", "go": "api>pay!: no reply…", "note": {"pay": "!slow"}},
+  {"t": "Timeout + retry", "tag": "fix", "s": "Give up after 2 seconds and retry with backoff. The same idempotency key makes sure the card is charged once.", "go": ["api>pay!: timeout 2s", "api>pay: retry (key abc)", "pay>api: ok (already done)"]},
+  {"t": "Asynchronous", "tag": "idea", "s": "The receipt email doesn't need to block the user. Drop an event on a queue and reply at once.", "go": [["api>q: order.placed", "api>app: confirmed"], "q>mail: send receipt"]},
+  {"t": "Push to the client", "tag": "result", "s": "When a rider is assigned, the server pushes it over an open WebSocket instead of the app asking every few seconds.", "go": "api>app: rider assigned", "k": "Sync when you need the answer now; async when you don't. Every remote call needs a timeout."}
+ ]}
+```
+
 Services and clients have to talk to each other. The choice of **how** (request/response or events, synchronous or asynchronous, which protocol) shapes latency, coupling and failure behaviour more than almost any other decision.
 
 ## Synchronous vs asynchronous communication

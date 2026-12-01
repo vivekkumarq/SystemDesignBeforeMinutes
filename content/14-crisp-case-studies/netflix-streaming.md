@@ -1,3 +1,14 @@
+```flow
+{"title": "The movie is already in your town",
+ "nodes": {"tv": "📺 Your TV@0,50", "ctl": "☁️ Control plane (cloud)@50,0", "box": "📦 Cache box in your ISP@50,100", "org": "🏛️ Netflix storage@100,50"},
+ "steps": [
+  {"t": "Overnight fill", "tag": "idea", "s": "During quiet hours, popular titles are copied onto cache boxes inside internet providers' networks.", "go": "org>box: tonight's popular titles"},
+  {"t": "Press Play", "s": "The TV asks the cloud control plane, which checks your account and picks the best nearby box.", "go": ["tv>ctl: play", "ctl>tv: stream from box 17"]},
+  {"t": "Stream locally", "tag": "result", "s": "Video segments come from the box a few milliseconds away, not across the ocean.", "go": [["tv>box: segment", "box>tv: video"]], "note": {"box": "+hit"}},
+  {"t": "Quality adapts", "s": "If your connection dips, the player picks lower-bitrate segments for a while.", "go": "tv>box: next segment @ 720p", "k": "Control in the cloud, bytes from the edge, prefilled off-peak."}
+ ]}
+```
+
 **In one line:** the video is already sitting on a server inside or next to your internet provider, encoded in many qualities, and the player starts with a small, low-bitrate segment and ramps up quality as the buffer fills, so playback begins in about a second.
 
 > [!REAL] The movie is already in your town

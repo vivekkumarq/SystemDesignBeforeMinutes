@@ -1,3 +1,16 @@
+```flow
+{"title": "Clickstream from app to dashboards",
+ "metrics": ["Events per second"],
+ "nodes": {"apps": "📱 Apps and services@0,50", "k": "🗃️ Kafka@38,50", "sp": "⚡ Stream jobs@75,8", "wh": "🏬 Warehouse@100,50", "srch": "🔍 Search index@75,92"},
+ "steps": [
+  {"t": "Publish", "s": "Every click, view and purchase is published as an event with a schema.", "go": [["apps>k: page_view", "apps>k: add_to_cart"]], "m": {"Events per second": "200K"}},
+  {"t": "Process live", "s": "Stream jobs compute per-minute counts and trends from the live stream.", "go": ["k>sp: consume", "sp>k: views_per_minute"]},
+  {"t": "Load the warehouse", "s": "A connector streams raw events into the data warehouse for analysts.", "go": "k>wh: batches"},
+  {"t": "Update search", "s": "Product changes flow into the search index within seconds.", "go": "k>srch: product_updated"},
+  {"t": "Replay", "tag": "result", "s": "A bug in a stream job? Fix it, rewind its offset and recompute the last three days.", "go": "k>sp: replay from Monday", "k": "One durable event log, many independent consumers, and the ability to replay history."}
+ ]}
+```
+
 Design a distributed event streaming platform like Apache Kafka: producers append events to topics, consumers read them in order at their own pace, data is retained and replayable, and the system scales to millions of events per second without losing data.
 
 ## 1. Requirements

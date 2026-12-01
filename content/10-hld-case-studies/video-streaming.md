@@ -1,3 +1,15 @@
+```flow
+{"title": "From upload to smooth playback",
+ "nodes": {"cr": "🎬 Creator@0,10", "up": "⬆️ Upload service@33,10", "tc": "⚙️ Transcoders@66,10", "st": "🪣 Storage@100,10", "cdn": "🌍 CDN@66,90", "v": "📱 Viewer@0,90"},
+ "steps": [
+  {"t": "Resumable upload", "s": "A 4 GB file is uploaded in chunks. If the Wi-Fi drops, only the missing chunks are re-sent.", "go": ["cr>up: chunk 1…400", "up>st: original"]},
+  {"t": "Transcode in parallel", "tag": "idea", "s": "The video is split into short pieces, and many workers convert each piece into several qualities at the same time.", "go": ["st>tc: 600 pieces", "tc>st: 240p … 1080p segments"]},
+  {"t": "Manifest", "s": "The viewer's player downloads a manifest listing every quality and segment.", "go": ["v>cdn: manifest.m3u8", "cdn>v: list"]},
+  {"t": "Adaptive bitrate", "tag": "problem", "s": "The viewer's network slows down. The player switches to 360p for the next segments instead of buffering.", "go": ["v>cdn: seg 41 @ 360p", "cdn>v: segment"], "note": {"v": "!slow network"}},
+  {"t": "Served from the edge", "tag": "result", "s": "Popular videos are cached at edges near viewers; storage only serves the first request.", "go": ["cdn>st: seg 41 (miss)", "st>cdn: segment"], "k": "Chunked uploads, parallel transcoding, segmented adaptive streaming and a CDN."}
+ ]}
+```
+
 Design a video platform like YouTube: creators upload videos, the platform processes them into streamable formats, and viewers around the world watch smoothly on any device and network.
 
 ## 1. Requirements

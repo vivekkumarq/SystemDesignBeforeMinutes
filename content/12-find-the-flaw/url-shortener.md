@@ -1,3 +1,15 @@
+```flow
+{"title": "The counter that handed out the same code twice",
+ "nodes": {"r1": "👤 Request 1@0,10", "r2": "👤 Request 2@0,90", "api": "🖥️ API@38,50", "db": "🗄️ Counter row@100,50", "kg": "🔢 Range allocator@75,0"},
+ "steps": [
+  {"t": "Read, then update", "tag": "problem", "s": "**Flaw 1:** two requests both run `SELECT next_id`, both read 500, and both create code 500.", "go": [["r1>api: shorten", "r2>api: shorten"], ["api>db: SELECT next_id", "api>db: SELECT next_id"], ["db>api: 500", "db>api: 500"]], "note": {"api": "!same code twice"}},
+  {"t": "One hot row", "tag": "problem", "s": "**Flaw 2:** even if it were atomic, every creation waits on one row in one database, which is also a single point of failure.", "hot": "db"},
+  {"t": "Lease ranges", "tag": "fix", "s": "Each API server leases a block of IDs and hands them out from memory. One allocator call per million links.", "go": ["api>kg: lease a range", "kg>api: 3,000,000–3,999,999"]},
+  {"t": "Not guessable", "tag": "fix", "s": "**Flaw 3:** sequential codes let anyone enumerate private links. Scramble the ID bits before base-62 encoding.", "note": {"api": "+scramble, then encode"}},
+  {"t": "Index the lookup", "tag": "result", "s": "**Flaw 4:** redirects searched an unindexed column. Make the code the primary key and cache hot links.", "go": ["r1>api: GET /x7Qp", "api>db: by primary key"], "k": "Atomic or pre-allocated IDs, no single hot row, unguessable codes, indexed and cached reads."}
+ ]}
+```
+
 A teammate proposes the design below for a URL shortener expected to serve **20,000 redirects per second** with **99.99% availability**. Read it carefully and list every problem you can find **before** opening the review.
 
 > [!REAL] A link shared in every WhatsApp group

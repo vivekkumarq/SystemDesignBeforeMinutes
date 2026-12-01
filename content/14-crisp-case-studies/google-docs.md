@@ -1,3 +1,14 @@
+```flow
+{"title": "Two people correcting the same line",
+ "nodes": {"a": "👩 You@0,10", "b": "🧑 Friend@0,90", "srv": "🖥️ Docs server@60,50"},
+ "steps": [
+  {"t": "Two edits at once", "s": "You insert a word at the start of a line; your friend deletes a word near its end.", "go": [["a>srv: insert 'Draft: ' @0", "b>srv: delete @30"]]},
+  {"t": "Order them", "s": "The server decides yours came first.", "note": {"srv": "yours, then theirs"}},
+  {"t": "Transform", "tag": "idea", "s": "Your insert added 7 characters before their delete, so the delete is shifted to position 37.", "note": {"srv": "@30 → @37"}},
+  {"t": "Both converge", "tag": "result", "s": "Each person gets the other's edit, adjusted, and both screens show the same text.", "go": [["srv>a: delete @37", "srv>b: insert @0"]], "k": "Operational transformation keeps concurrent edits correct without locking anyone out."}
+ ]}
+```
+
 **In one line:** edits are sent as small operations (insert "x" at position 12), a server puts them in a single order, and each operation is **transformed** against concurrent ones so that positions still point to the right place, so everyone ends up with identical text.
 
 > [!REAL] Two people correcting the same printed page

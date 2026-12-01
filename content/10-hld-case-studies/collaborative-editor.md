@@ -1,3 +1,16 @@
+```flow
+{"title": "Two people typing in the same sentence",
+ "metrics": ["Document version"],
+ "nodes": {"a": "👩 Asha@0,10", "b": "🧑 Bilal@0,90", "s": "🖥️ Collaboration server@50,50", "log": "🗄️ Operation log@100,50"},
+ "steps": [
+  {"t": "Same starting point", "s": "Both have version 10 of the text 'Meeting at 5'.", "add": "a-s b-s", "m": {"Document version": "10"}},
+  {"t": "Edit at the same time", "s": "Asha inserts 'Team ' at position 0. At the same moment Bilal deletes the '5' at position 11.", "go": [["a>s: insert 'Team ' @0", "b>s: delete @11"]]},
+  {"t": "Transform", "tag": "idea", "s": "The server applies Asha's edit first. Bilal's delete was made before that insert, so its position shifts by 5: delete @16.", "note": {"s": "@11 → @16"}, "go": "s>log: v11, v12", "m": {"Document version": "12"}},
+  {"t": "Broadcast", "s": "Each person receives the other's change, already transformed for their copy.", "go": [["s>a: delete @16", "s>b: insert 'Team ' @0"]]},
+  {"t": "Same result", "tag": "result", "s": "Both screens now read 'Team Meeting at '. Nobody's edit was lost.", "k": "Operational transformation (Google Docs) or CRDTs (many newer editors) let concurrent edits converge without locking."}
+ ]}
+```
+
 Design a collaborative document editor like Google Docs: many people edit the same document at the same time, see each other's changes and cursors within a fraction of a second, and never lose or corrupt text.
 
 ## 1. Requirements

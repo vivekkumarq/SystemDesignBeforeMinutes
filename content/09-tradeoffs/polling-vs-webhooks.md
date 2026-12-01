@@ -1,3 +1,16 @@
+```flow
+{"title": "Waiting for 'payment received'",
+ "metrics": ["Requests made", "Delay"],
+ "nodes": {"shop": "🛒 Your shop@0,50", "gw": "💳 Payment gateway@100,50"},
+ "steps": [
+  {"t": "Short polling", "tag": "problem", "s": "Ask every few seconds: paid yet? Mostly the answer is no. Wasteful, and you're late by up to one interval.", "go": ["shop>gw: paid?", "gw>shop: no", "shop>gw: paid?", "gw>shop: no"], "m": {"Requests made": "!60 / min", "Delay": "up to 5 s"}},
+  {"t": "Long polling", "tag": "idea", "s": "Ask once and the gateway holds the request open until something happens, or a timeout.", "go": ["shop>gw: tell me when (held)", "gw>shop: paid!"], "m": {"Requests made": "1–2 / min", "Delay": "+instant"}},
+  {"t": "Webhook", "tag": "idea", "s": "Register a URL once. The gateway calls you when the payment completes. No asking at all.", "go": ["gw>shop: POST /webhook {paid}", "shop>gw: 200"], "m": {"Requests made": "+0"}},
+  {"t": "You're down", "tag": "problem", "s": "If your server is down, the gateway retries with backoff for hours. Your handler must accept duplicates.", "down": "shop", "go": "gw>shop!: retry in 5 min"},
+  {"t": "Verify", "tag": "result", "s": "Check the webhook's signature so nobody can fake a 'paid' message, and keep a polling fallback for missed events.", "up": "shop", "go": ["gw>shop: POST /webhook (signed)", "shop>gw: 200"], "k": "Polling is simple and wasteful; webhooks are efficient but need a public, secure, idempotent endpoint."}
+ ]}
+```
+
 **The short version:** short polling asks "anything new?" on a timer, which is simple and wasteful. Long polling holds the question open until there's an answer, which is near-real-time over plain HTTP. Webhooks have the other side call you when something happens: efficient and real-time, but you need a reachable, secure endpoint and must handle retries.
 
 ## How each works

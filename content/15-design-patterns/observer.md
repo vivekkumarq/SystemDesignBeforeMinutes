@@ -1,3 +1,13 @@
+```flow
+{"title": "Order shipped: who needs to know?",
+ "nodes": {"subj": "📦 OrderEvents@0,50", "e": "✉️ Email@55,0", "sms": "📱 SMS@100,15", "an": "📊 Analytics@55,100", "pts": "⭐ Loyalty points@100,85"},
+ "steps": [
+  {"t": "Subscribe", "s": "Listeners register themselves with the subject at start-up.", "go": [["e>subj: subscribe", "sms>subj: subscribe", "an>subj: subscribe"]]},
+  {"t": "Publish", "tag": "idea", "s": "When an order ships, the subject notifies every registered listener. It doesn't know what they do.", "go": [["subj>e: shipped #501", "subj>sms: shipped #501", "subj>an: shipped #501"]]},
+  {"t": "Add a listener", "tag": "result", "s": "Loyalty points join by subscribing. OrderEvents doesn't change at all.", "go": ["pts>subj: subscribe", "subj>pts: shipped #502"], "k": "Observer decouples the thing that changes from the things that react, like YouTube subscriptions."}
+ ]}
+```
+
 **Intent:** when one object (the **subject**) changes, automatically notify all the objects that depend on it (the **observers**), without the subject knowing who they are.
 
 **Family:** behavioural. Also called publish–subscribe at the object level.

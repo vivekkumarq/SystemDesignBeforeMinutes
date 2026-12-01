@@ -1,3 +1,15 @@
+```flow
+{"title": "A forged DNS answer, and how it's stopped",
+ "nodes": {"b": "💻 Browser@0,50", "r": "📖 Resolver@40,50", "auth": "🏷️ Bank's DNS@100,10", "att": "🦹 Attacker@100,90"},
+ "steps": [
+  {"t": "Normal lookup", "s": "The resolver asks the bank's DNS for its address.", "go": ["b>r: mybank.com?", "r>auth: mybank.com?"]},
+  {"t": "Race a fake", "tag": "problem", "s": "An attacker floods the resolver with forged replies, hoping one arrives first with a fake IP.", "go": [["att>r!: fake IP", "att>r!: fake IP"]], "hot": "att"},
+  {"t": "Poisoned cache", "tag": "problem", "s": "If a fake is accepted, every user of that resolver is sent to the attacker's server.", "go": "r>b!: attacker's IP", "note": {"r": "!poisoned"}},
+  {"t": "DNSSEC", "tag": "fix", "s": "With DNSSEC, real answers carry a digital signature. The resolver verifies it and throws away anything unsigned.", "go": ["auth>r: IP + signature", "att>r!: no signature → dropped", "r>b: real IP"], "note": {"r": "+verified"}},
+  {"t": "Scale with anycast", "tag": "result", "s": "Big DNS providers announce one address from hundreds of locations, so floods are spread out and lookups stay local.", "k": "Signatures stop forged answers; anycast plus caching keep DNS fast and hard to knock over."}
+ ]}
+```
+
 If DNS fails, your service is unreachable even when every server is healthy. DNS is therefore both a security target and a critical dependency. This lesson covers the attacks, the defences and how large organisations run DNS reliably.
 
 ## Threats

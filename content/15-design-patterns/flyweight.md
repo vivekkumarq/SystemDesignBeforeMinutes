@@ -1,3 +1,15 @@
+```flow
+{"title": "100,000 trees, 5 models",
+ "metrics": ["Memory"],
+ "nodes": {"forest": "🌲 100,000 tree objects@0,50", "oak": "🌳 Oak model (shared)@75,8", "pine": "🌲 Pine model (shared)@75,92"},
+ "steps": [
+  {"t": "Naive", "tag": "problem", "s": "If every tree object carried its own mesh and texture, memory would explode.", "add": "forest", "m": {"Memory": "!~10 GB"}},
+  {"t": "Split the state", "tag": "idea", "s": "Intrinsic state (mesh, texture) is the same for every oak. Extrinsic state (position, size) differs per tree.", "add": "oak pine"},
+  {"t": "Share", "s": "Each tree stores its position plus a reference to a shared model.", "go": [["forest>oak: 60,000 refs", "forest>pine: 40,000 refs"]], "m": {"Memory": "+~50 MB"}},
+  {"t": "Where it's used", "tag": "result", "s": "Game objects, characters in a text editor, map tiles: anything with huge numbers of near-identical items.", "k": "Flyweight shares the heavy common part and keeps only the small unique part per object."}
+ ]}
+```
+
 **Intent:** support **huge numbers of similar objects** efficiently by sharing the parts of their state that are the same, instead of storing a copy in every object.
 
 **Family:** structural.

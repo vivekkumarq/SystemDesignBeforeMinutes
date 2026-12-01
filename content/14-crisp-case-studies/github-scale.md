@@ -1,3 +1,14 @@
+```flow
+{"title": "Repositories in one place, issues in another",
+ "nodes": {"dev": "👩‍💻 Developer@0,50", "fe": "🚪 Front end@33,50", "r1": "📁 Repo copy 1@75,0", "r2": "📁 Repo copy 2@100,50", "r3": "📁 Repo copy 3@75,100", "db": "🗄️ Metadata DB@33,100"},
+ "steps": [
+  {"t": "git push", "s": "A push is written to three copies of the repository on different file servers.", "go": ["dev>fe: git push", ["fe>r1", "fe>r2", "fe>r3"]]},
+  {"t": "Majority wins", "tag": "idea", "s": "Once a majority confirm, the push succeeds. A slow third copy catches up later.", "go": [["r1>fe: ok", "r2>fe: ok"]]},
+  {"t": "Issues and PRs", "s": "Issues, pull requests and users are rows in a relational database, sharded and indexed. Different data, different store.", "go": "fe>db: PR #42 opened"},
+  {"t": "One copy fails", "tag": "result", "s": "If a file server dies, reads and writes go to the other copies and a new replica is rebuilt.", "down": "r2", "go": [["fe>r1: read", "fe>r3: read"]], "k": "Git data on replicated file servers; metadata in a database. Each store fits its data."}
+ ]}
+```
+
 **In one line:** repositories are spread across many storage servers, each replicated to several machines with a consensus-style write protocol; metadata such as issues and pull requests lives in sharded relational databases; and heavy work (CI, search indexing, notifications) runs asynchronously in job queues.
 
 > [!REAL] A library with two kinds of records

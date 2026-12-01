@@ -1,3 +1,14 @@
+```flow
+{"title": "Grey tick, two grey ticks, blue ticks",
+ "nodes": {"a": "📱 Asha@0,50", "srv": "🖥️ Chat server@50,50", "b": "📱 Bilal@100,50"},
+ "steps": [
+  {"t": "One grey tick", "s": "The server has received and stored the message. It's encrypted end to end, so the server can't read it.", "go": ["a>srv: 🔒 message", "srv>a: ✓"]},
+  {"t": "Bilal is offline", "tag": "problem", "s": "Bilal's phone is off. The message waits on the server.", "down": "b", "go": "srv>b!: offline"},
+  {"t": "Two grey ticks", "s": "Bilal comes online; the message is delivered and his phone acknowledges it.", "up": "b", "go": ["srv>b: 🔒 message", "b>srv: delivered", "srv>a: ✓✓"]},
+  {"t": "Blue ticks", "tag": "result", "s": "When Bilal opens the chat, a 'read' receipt travels back.", "go": ["b>srv: read", "srv>a: ✓✓ blue"], "k": "Each tick is an acknowledgement from a further point in the chain."}
+ ]}
+```
+
 **In one line:** the server stores every message until each recipient device acknowledges it, the sender retries with a unique message ID until the server acknowledges, and devices resync from where they left off when they reconnect. Delivery is "store and forward with acknowledgements at every hop".
 
 > [!REAL] The courier's proof of delivery

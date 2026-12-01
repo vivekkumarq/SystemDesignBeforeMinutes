@@ -1,3 +1,16 @@
+```flow
+{"title": "Why the second lookup is instant",
+ "metrics": ["Lookup time"],
+ "nodes": {"b": "💻 Browser@0,50", "r": "📖 Resolver@33,50", "root": "🌐 Root server@70,0", "tld": "🗂️ .com servers@100,50", "auth": "🏷️ swiggy.com DNS@70,100"},
+ "steps": [
+  {"t": "Ask the resolver", "s": "Nothing is cached anywhere yet, so the resolver must find the answer.", "go": "b>r: swiggy.com?"},
+  {"t": "Root", "s": "The root server doesn't know the IP, but it knows who handles `.com`.", "go": ["r>root: swiggy.com?", "root>r: ask .com"]},
+  {"t": ".com", "s": "The `.com` servers point to swiggy.com's own name servers.", "go": ["r>tld: swiggy.com?", "tld>r: ask ns1.swiggy…"]},
+  {"t": "Authoritative", "s": "Swiggy's DNS gives the real answer, with a TTL saying how long it may be cached.", "go": ["r>auth: swiggy.com?", "auth>r: IP, TTL 300", "r>b: IP"], "m": {"Lookup time": "!~120 ms"}},
+  {"t": "Cached", "tag": "result", "s": "For the next 5 minutes, the resolver (and your browser and OS) answer from cache.", "go": ["b>r: swiggy.com?", "r>b: IP (cached)"], "m": {"Lookup time": "+~2 ms"}, "k": "Short TTLs let you fail over quickly; long TTLs mean fewer lookups. Most sites pick 60–300 seconds."}
+ ]}
+```
+
 DNS (the Domain Name System) translates names like `shop.example.com` into IP addresses. It looks simple, but it is a global, hierarchical, heavily cached distributed database, and it doubles as a traffic-routing tool for large systems.
 
 ## How a lookup works

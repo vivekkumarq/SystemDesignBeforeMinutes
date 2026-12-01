@@ -1,3 +1,15 @@
+```flow
+{"title": "An OTP and a promo, through one system",
+ "nodes": {"svc": "🧾 Services@0,50", "ns": "🔔 Notification API@33,50", "pref": "⚙️ Preferences@33,100", "hi": "🚨 Urgent queue@68,8", "lo": "📣 Bulk queue@68,92", "prov": "📱 SMS / push providers@100,50"},
+ "steps": [
+  {"t": "Request", "s": "A service asks for a notification with a type, a priority and an idempotency key.", "go": [["svc>ns: OTP for user 7", "svc>ns: 50% off for user 7"]]},
+  {"t": "Check preferences", "s": "Look up opt-outs, channels and quiet hours for the user.", "go": ["ns>pref: user 7?", "pref>ns: SMS ok · quiet 10pm–8am"]},
+  {"t": "Urgent lane", "tag": "idea", "s": "OTPs go to a separate high-priority queue with dedicated workers, so a promo blast can never delay them.", "go": ["ns>hi: OTP", "hi>prov: send now"]},
+  {"t": "Bulk lane", "s": "The promo goes to the bulk queue, is rate-limited and held until quiet hours end.", "go": "ns>lo: promo", "note": {"lo": "held until 9 a.m."}},
+  {"t": "Provider fails", "tag": "result", "s": "If an SMS provider errors, retry with backoff or switch to a backup provider. The idempotency key stops duplicates.", "go": ["hi>prov!: 503", "hi>prov: retry via backup"], "k": "Separate lanes by priority, respect preferences, dedupe, and plan for provider failures."}
+ ]}
+```
+
 ## The brief
 
 Design a notification service used by every team in a large company to send **push notifications, SMS, emails and in-app messages** to users.

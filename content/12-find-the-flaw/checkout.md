@@ -1,3 +1,16 @@
+```flow
+{"title": "Watch the flash-sale checkout break, then fix it",
+ "metrics": ["Stock", "Charges for one click"],
+ "nodes": {"u1": "🛒 Shopper A@0,10", "u2": "🛒 Shopper B@0,90", "api": "🖥️ Checkout API@40,50", "inv": "📦 Stock table@88,10", "psp": "💳 Payment provider@88,90"},
+ "steps": [
+  {"t": "Check, then act", "tag": "problem", "s": "**Flaw 1:** both shoppers read 'stock = 1' at the same moment, both pass the check, both get charged. One TV, two buyers.", "go": [["u1>api: buy", "u2>api: buy"], ["api>inv: stock?", "api>inv: stock?"], ["inv>api: 1", "inv>api: 1"]], "m": {"Stock": "!−1"}},
+  {"t": "Reserve atomically", "tag": "fix", "s": "One conditional update reserves the unit: `UPDATE … SET n = n − 1 WHERE n > 0`. Exactly one request wins; the other is told 'sold out'.", "go": [["api>inv: reserve if n > 0", "api>inv: reserve if n > 0"], ["inv>api: ok", "inv>api!: sold out"]], "m": {"Stock": "+0"}},
+  {"t": "Blind retry", "tag": "problem", "s": "**Flaw 2:** the charge times out and the API retries. The first charge had actually gone through.", "go": ["api>psp: charge ₹40,000", "psp>api!: timeout", "api>psp: charge again"], "m": {"Charges for one click": "!2"}},
+  {"t": "Idempotency key", "tag": "fix", "s": "Send the same idempotency key on every attempt, and on a timeout ask for the status instead of charging again.", "go": ["api>psp: charge (key k9)", "psp>api!: timeout", "api>psp: status of k9?", "psp>api: succeeded"], "m": {"Charges for one click": "+1"}},
+  {"t": "Tie it together", "tag": "result", "s": "**Flaws 3–4:** double clicks reuse the key, and an order state machine links reservation, payment and order. If payment fails, the reservation is released.", "k": "Reserve atomically, pay idempotently, confirm with a state machine, and release on failure."}
+ ]}
+```
+
 Here is a proposed checkout flow for an online store that runs flash sales with **50,000 buyers competing for 1,000 units**. Find the problems before opening the review.
 
 > [!REAL] The Diwali sale counter

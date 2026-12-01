@@ -1,3 +1,15 @@
+```flow
+{"title": "A consumer's life in five settings",
+ "nodes": {"k": "🗃️ Topic · 6 partitions@0,50", "c1": "📥 Consumer 1@55,10", "c2": "📥 Consumer 2@55,90", "off": "📒 Saved offsets@100,50"},
+ "steps": [
+  {"t": "group.id", "tag": "idea", "s": "Consumers with the same `group.id` share the partitions. Here each gets three.", "go": [["k>c1: P0–P2", "k>c2: P3–P5"]]},
+  {"t": "Poll a batch", "s": "Each `poll()` returns up to `max.poll.records` messages (default 500).", "go": "k>c1: 500 records"},
+  {"t": "Commit progress", "s": "After processing, the consumer saves its offset. With auto-commit this happens on a timer, which can commit before work is done.", "go": "c1>off: commit 1,250"},
+  {"t": "Too slow", "tag": "problem", "s": "If processing takes longer than `max.poll.interval.ms`, the group decides the consumer is stuck and gives its partitions away.", "down": "c1", "go": "k>c2: P0–P5"},
+  {"t": "Starting fresh", "tag": "result", "s": "A brand-new group has no saved offset. `auto.offset.reset=earliest` reads all history; `latest` reads only new messages.", "up": "c1", "go": ["off>c1: no offset → earliest"], "k": "Commit after processing, keep batches small enough to finish in time, and choose earliest or latest on purpose."}
+ ]}
+```
+
 Consumer configuration decides whether messages are lost or duplicated, how fast a group processes data, and how often it stalls in rebalances. These five settings matter most.
 
 ## 1. `group.id`: who shares the work

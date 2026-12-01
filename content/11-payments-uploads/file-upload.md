@@ -1,3 +1,16 @@
+```flow
+{"title": "Uploading a 2 GB file without pain",
+ "metrics": ["Uploaded"],
+ "nodes": {"u": "📱 Phone@0,50", "api": "🖥️ API@40,8", "s3": "🪣 Object storage@85,50", "scan": "🛡️ Virus scan@40,92", "db": "🗄️ File records@100,8"},
+ "steps": [
+  {"t": "Start a multipart upload", "s": "The API creates a record and returns signed URLs for each 8 MB part.", "go": ["u>api: upload big.mov", "api>db: status UPLOADING", "api>u: signed part URLs"], "m": {"Uploaded": "0%"}},
+  {"t": "Parts in parallel", "tag": "idea", "s": "The phone sends several parts at once straight to storage.", "go": [["u>s3: part 1", "u>s3: part 2", "u>s3: part 3"]], "m": {"Uploaded": "40%"}},
+  {"t": "One part fails", "tag": "problem", "s": "Part 7 fails on a flaky network. Only part 7 is retried, not the whole file.", "go": ["u>s3!: part 7", "u>s3: part 7 (retry)"], "m": {"Uploaded": "+100%"}},
+  {"t": "Scan", "s": "Completing the upload triggers a virus and type check before anyone can download it.", "go": ["s3>scan: new file", "scan>s3: clean ✓"]},
+  {"t": "Ready", "tag": "result", "s": "The record becomes READY and the file can be shared via a short-lived download link.", "go": ["scan>api: ok", "api>db: status READY"], "k": "Direct-to-storage, multipart, resumable, scanned, and tracked by a status field."}
+ ]}
+```
+
 Design a system that lets users upload files, from small images to multi-gigabyte videos, reliably and quickly, even on unstable mobile networks, then processes and serves them.
 
 ## 1. Requirements

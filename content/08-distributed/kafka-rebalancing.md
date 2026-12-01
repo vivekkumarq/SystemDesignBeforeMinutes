@@ -1,3 +1,15 @@
+```flow
+{"title": "A new consumer joins the group",
+ "nodes": {"co": "🧑‍⚖️ Group coordinator@50,0", "c1": "📥 Consumer 1@0,70", "c2": "📥 Consumer 2@50,100", "c3": "📥 Consumer 3@100,70"},
+ "steps": [
+  {"t": "Stable", "s": "Consumer 1 owns partitions 0–2 and consumer 2 owns 3–5. Both send heartbeats to the coordinator.", "go": [["c1>co: ♥ P0–P2", "c2>co: ♥ P3–P5"]]},
+  {"t": "Someone joins", "s": "A third consumer starts up to help with a growing backlog.", "go": "c3>co: join group"},
+  {"t": "Stop the world", "tag": "problem", "s": "With **eager** rebalancing, everyone gives up all their partitions and processing pauses for the whole group.", "go": [["co>c1: revoke all", "co>c2: revoke all"]], "note": {"c1": "!paused", "c2": "!paused"}},
+  {"t": "New assignment", "s": "Partitions are shared out again, two each.", "go": [["co>c1: P0, P1", "co>c2: P2, P3", "co>c3: P4, P5"]]},
+  {"t": "Cooperative", "tag": "result", "s": "**Cooperative** rebalancing moves only the partitions that need to move, so the others keep working. Static membership avoids rebalances on quick restarts.", "k": "Rebalances are normal but costly. Make them rare (static membership) and cheap (cooperative)."}
+ ]}
+```
+
 A **rebalance** is how a Kafka consumer group redistributes partitions among its members. It is necessary (members come and go) but disruptive: during a classic rebalance, consumption pauses. Understanding why rebalances happen and how to make them cheap is a common senior-level question.
 
 ## What triggers a rebalance

@@ -1,3 +1,17 @@
+```flow
+{"title": "Sending ₹500 from Asha to Bilal",
+ "metrics": ["Asha", "Bilal", "Total"],
+ "nodes": {"app": "📱 Payment app@0,50", "db": "🗄️ Database@45,50", "a": "👩 Asha's account@100,10", "b": "🧑 Bilal's account@100,90"},
+ "steps": [
+  {"t": "Begin", "s": "The transfer is two updates wrapped in one **transaction**.", "go": "app>db: BEGIN", "m": {"Asha": "₹2,000", "Bilal": "₹1,000", "Total": "₹3,000"}},
+  {"t": "Debit Asha", "s": "First update: take ₹500 from Asha.", "go": "db>a: −500", "m": {"Asha": "₹1,500"}},
+  {"t": "Crash!", "tag": "problem", "s": "The server crashes before Bilal is credited. Without a transaction, ₹500 would simply vanish.", "go": "db>b!: never sent", "note": {"db": "!crash"}, "m": {"Total": "!₹2,500?"}},
+  {"t": "Atomicity", "tag": "fix", "s": "On restart the unfinished transaction is rolled back. All or nothing: Asha gets her money back.", "go": "db>a: undo −500", "m": {"Asha": "₹2,000", "Total": "+₹3,000"}},
+  {"t": "Commit", "s": "Retried: both updates succeed, then `COMMIT` makes them permanent together.", "go": [["db>a: −500", "db>b: +500"], "db>app: COMMIT ok"], "m": {"Asha": "₹1,500", "Bilal": "₹1,500", "Total": "+₹3,000"}},
+  {"t": "Durability", "tag": "result", "s": "The commit is written to a log on disk before 'ok' is returned, so even a power cut can't undo it.", "note": {"db": "+log flushed"}, "k": "ACID: Atomic (all or nothing), Consistent (rules hold), Isolated (no half-done views), Durable (survives crashes)."}
+ ]}
+```
+
 A transaction groups several operations into one unit: either all of them take effect or none do. ACID is the set of four guarantees a transactional database makes about those units. Knowing what each letter really means, and where it bends, is a frequent interview topic.
 
 ## The classic example

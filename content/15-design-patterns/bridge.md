@@ -1,3 +1,14 @@
+```flow
+{"title": "Any remote, any TV",
+ "nodes": {"r1": "🎛️ BasicRemote@0,10", "r2": "🎛️ AdvancedRemote@0,90", "dev": "🌉 Device interface@50,50", "t1": "📺 Sony TV@100,10", "t2": "📺 Samsung TV@100,90"},
+ "steps": [
+  {"t": "Class explosion", "tag": "problem", "s": "Subclassing every combination means SonyBasicRemote, SamsungBasicRemote, SonyAdvancedRemote… and it doubles with each new brand.", "add": "r1 r2 t1 t2"},
+  {"t": "Split in two", "tag": "fix", "s": "Remotes hold a reference to a Device. Devices implement `on()`, `setVolume()`, `setChannel()`.", "add": "dev r1-dev r2-dev dev-t1 dev-t2"},
+  {"t": "Mix and match", "s": "The advanced remote's 'mute' calls `setVolume(0)` on whichever TV it holds.", "go": ["r2>dev: setVolume(0)", "dev>t2: Samsung API"]},
+  {"t": "Grow independently", "tag": "result", "s": "A new remote or a new TV brand is one class, not one per combination.", "go": ["r1>dev: on()", "dev>t1: Sony API"], "k": "Bridge separates an abstraction from its implementation so both can vary."}
+ ]}
+```
+
 **Intent:** split a class that varies in **two independent dimensions** into two hierarchies, an *abstraction* and an *implementation*, connected by composition, so each can grow without multiplying classes.
 
 **Family:** structural.

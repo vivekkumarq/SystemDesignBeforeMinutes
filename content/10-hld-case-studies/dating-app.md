@@ -1,3 +1,15 @@
+```flow
+{"title": "From swipe to 'It's a match!'",
+ "nodes": {"u": "📱 You@0,50", "rec": "💘 Recommendations@40,8", "geo": "📍 Geo index@88,8", "sw": "👆 Swipe service@40,92", "mt": "💞 Match check@88,92", "n": "🔔 Notifications@100,50"},
+ "steps": [
+  {"t": "Nearby people", "s": "The recommendation service asks the geo index for people within your distance setting who match your filters.", "go": ["u>rec: my deck", "rec>geo: within 10 km, 25–32", "geo>rec: 400 candidates"]},
+  {"t": "Rank a deck", "s": "Candidates are scored and a deck of 50 is sent to the phone in one go, so swiping feels instant.", "go": "rec>u: 50 profiles"},
+  {"t": "Swipe right", "s": "Swipes are a huge stream of small writes, stored by (swiper, target).", "go": "u>sw: like user 42"},
+  {"t": "Mutual?", "tag": "idea", "s": "Did user 42 already like you? One key lookup answers it.", "go": ["sw>mt: has 42 liked 7?", "mt>sw: yes"]},
+  {"t": "Match!", "tag": "result", "s": "Both people are notified and a chat is opened.", "go": [["mt>n: match 7 ↔ 42"], "n>u: It's a match!"], "k": "Precompute decks, store swipes in a write-optimised store, and make the mutual check a single lookup."}
+ ]}
+```
+
 Design a swipe-based dating app like Tinder: users see a stack of nearby profiles that match their preferences, swipe right (like) or left (pass), and when two users like each other, it's a match and they can chat.
 
 ## 1. Requirements

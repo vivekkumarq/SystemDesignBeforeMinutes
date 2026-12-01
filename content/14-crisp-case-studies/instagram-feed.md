@@ -1,3 +1,14 @@
+```flow
+{"title": "Push for friends, pull for celebrities",
+ "nodes": {"fr": "🙂 Friend@0,10", "cel": "⭐ Celebrity@0,90", "fo": "📤 Fan-out workers@40,10", "feeds": "🗃️ Precomputed feeds@80,10", "cp": "🗄️ Celebrity posts@40,90", "you": "📱 You@100,60"},
+ "steps": [
+  {"t": "Friend posts", "tag": "idea", "s": "A normal account has a few hundred followers. Copy the post ID into each follower's feed right away (fan-out on write).", "go": ["fr>fo: new post", "fo>feeds: add to 300 feeds"]},
+  {"t": "Celebrity posts", "tag": "problem", "s": "Copying into 300 million feeds would take ages and waste space.", "go": "cel>cp: new post", "note": {"cp": "stored once"}},
+  {"t": "You open the app", "s": "Your feed is mostly ready. Posts from celebrities you follow are fetched now (fan-out on read).", "go": [["feeds>you: friends' posts", "cp>you: celebrity posts"]]},
+  {"t": "Merge and rank", "tag": "result", "s": "Both lists are merged and ranked for you.", "note": {"you": "+ranked feed"}, "k": "Hybrid fan-out: push for normal accounts, pull for huge ones."}
+ ]}
+```
+
 **In one line:** feeds are precomputed: when someone posts, the post ID is pushed into followers' ready-made timelines in an in-memory store, except for celebrities, whose posts are merged in at read time. Scrolling just reads the next page of IDs and fetches cached post details.
 
 > [!REAL] The newspaper delivered to your door

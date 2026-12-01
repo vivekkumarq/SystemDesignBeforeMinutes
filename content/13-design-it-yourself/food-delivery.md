@@ -1,3 +1,16 @@
+```flow
+{"title": "One order, three apps in sync",
+ "metrics": ["Order state"],
+ "nodes": {"c": "📱 Customer@0,10", "r": "🍳 Restaurant@0,90", "ord": "🧾 Order service@38,50", "ev": "📨 Event bus@72,50", "rd": "🛵 Rider@100,10", "trk": "📍 Tracking@100,90"},
+ "steps": [
+  {"t": "Placed", "s": "The customer places an order. The order service is the single owner of its state.", "go": ["c>ord: place order", "ord>ev: OrderPlaced"], "m": {"Order state": "PLACED"}},
+  {"t": "Accepted", "s": "The restaurant app gets it pushed instantly and accepts.", "go": ["ev>r: new order", "r>ord: accept, 15 min"], "m": {"Order state": "ACCEPTED"}},
+  {"t": "Rider assigned", "s": "Dispatch picks a nearby free rider so they arrive as the food is ready.", "go": ["ev>rd: pickup offer", "rd>ord: accepted"], "m": {"Order state": "RIDER_ASSIGNED"}},
+  {"t": "Live tracking", "s": "The rider's location streams to the tracking service and on to the customer.", "go": ["rd>trk: lat,lng", "trk>c: rider 1.2 km away"], "m": {"Order state": "PICKED_UP"}},
+  {"t": "Delivered", "tag": "result", "s": "Every transition is validated by the state machine and published as an event the other apps react to.", "go": ["rd>ord: delivered", "ord>ev: OrderDelivered"], "m": {"Order state": "+DELIVERED"}, "k": "One owner of order state, events to keep apps in sync, and location kept separate from orders."}
+ ]}
+```
+
 ## The brief
 
 Design a **food delivery platform** (think Swiggy, Zomato, DoorDash):

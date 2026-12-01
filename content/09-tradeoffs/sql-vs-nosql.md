@@ -1,3 +1,15 @@
+```flow
+{"title": "One shop, two kinds of database",
+ "nodes": {"app": "🛒 Shop backend@0,50", "sql": "🐘 SQL database@60,8", "nosql": "🍃 NoSQL store@60,92", "rep": "📊 Finance report@100,8"},
+ "steps": [
+  {"t": "Orders need SQL", "tag": "idea", "s": "Orders, payments and stock must be exact and related to each other. Transactions and foreign keys protect them.", "go": ["app>sql: BEGIN order + stock − 1", "sql>app: COMMIT"]},
+  {"t": "Joins are easy", "s": "'Revenue by city last month' is one SQL query across orders, users and addresses.", "go": ["rep>sql: JOIN … GROUP BY city", "sql>rep: table"]},
+  {"t": "Carts need speed", "tag": "idea", "s": "Carts and sessions are read and written constantly by key. A key-value or document store handles this at huge scale.", "go": [["app>nosql: GET cart:7", "app>nosql: SET cart:9"]]},
+  {"t": "Flexible catalogue", "s": "A phone has RAM and storage; a shirt has size and fabric. Documents let each product carry its own fields.", "go": "app>nosql: product {…any fields}"},
+  {"t": "Use both", "tag": "result", "s": "Most real systems mix them: SQL where correctness and relationships matter, NoSQL where scale and flexibility matter.", "k": "Choose by data shape and access pattern, not by fashion."}
+ ]}
+```
+
 **The short version:** choose SQL when your data is relational and correctness across records matters; choose NoSQL when you need massive scale or flexibility for simple, well-known access patterns. Many systems use both.
 
 ## Side by side

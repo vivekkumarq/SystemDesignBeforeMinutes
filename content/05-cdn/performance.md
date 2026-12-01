@@ -1,3 +1,16 @@
+```flow
+{"title": "Four tricks that make the edge fast",
+ "metrics": ["Page load"],
+ "nodes": {"u": "📱 Phone@0,50", "e": "🌍 Edge@35,50", "mid": "🏬 Regional cache@68,50", "o": "🏛️ Origin@100,50"},
+ "steps": [
+  {"t": "Handshake nearby", "tag": "idea", "s": "TCP and TLS handshakes happen with the nearby edge, so each round trip is ~10 ms instead of ~200 ms.", "go": ["u>e: TLS hello", "e>u: certificate"], "m": {"Page load": "2.1 s"}},
+  {"t": "Compress", "s": "The edge sends Brotli-compressed text: a 300 KB script becomes about 70 KB.", "go": "e>u: app.js (70 KB)", "note": {"e": "brotli"}, "m": {"Page load": "1.6 s"}},
+  {"t": "Tiered caching", "s": "If one edge misses, it asks a regional cache before the origin. Fewer trips across the ocean.", "go": ["u>e: image", "e>mid: miss → ask", "mid>e: hit"], "m": {"Page load": "1.2 s"}},
+  {"t": "Clean cache keys", "tag": "problem", "s": "`?utm_source=whatsapp` makes every share look like a new file, so everything misses.", "go": ["u>e: logo.png?utm=…", "e>o!: miss again"]},
+  {"t": "Ignore junk params", "tag": "result", "s": "Drop tracking parameters from the cache key and the hit ratio jumps.", "go": ["u>e: logo.png?utm=…", "e>u: hit"], "m": {"Page load": "+0.9 s"}, "k": "Close handshakes, compression, tiered caches and clean cache keys do most of the work."}
+ ]}
+```
+
 Putting a CDN in front of a site is easy. Getting a 95%+ hit ratio, fast first loads and fresh content takes deliberate work. This lesson covers the levers.
 
 ## 1. Control caching with headers

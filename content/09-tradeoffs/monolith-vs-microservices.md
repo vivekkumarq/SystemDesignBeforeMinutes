@@ -1,3 +1,15 @@
+```flow
+{"title": "When one app becomes many",
+ "nodes": {"u": "📱 Users@0,50", "m": "🏛️ Monolith@45,50", "gw": "🚪 Gateway@45,50", "os": "🧾 Orders@95,0", "ps": "💳 Payments@100,50", "ns": "🔔 Notifications@95,100"},
+ "steps": [
+  {"t": "Monolith", "tag": "idea", "s": "One codebase, one deploy, one database. Calls between modules are plain function calls. Perfect for a small team.", "go": ["u>m: everything", "m>u: response"]},
+  {"t": "Growing pains", "tag": "problem", "s": "50 engineers ship to one app. A memory leak in reports takes checkout down too, and every release needs everyone's sign-off.", "note": {"m": "!one bug, all down"}},
+  {"t": "Split by business area", "tag": "fix", "s": "Orders, payments and notifications become separate services, each with its own data and deploys.", "hide": "m", "add": "gw", "go": ["u>gw", ["gw>os", "gw>ps", "gw>ns"]]},
+  {"t": "Scale what's busy", "s": "On sale day only payments needs 10× capacity, and only payments is scaled.", "note": {"ps": "+scaled to ×10"}, "go": [["gw>ps", "gw>ps"]]},
+  {"t": "New costs", "tag": "result", "s": "Function calls became network calls that can time out, and one request now crosses several services. You need tracing, retries and careful data ownership.", "go": "os>ps!: timeout", "k": "Start with a well-structured monolith. Split when team size or scaling needs make it worth the operational cost."}
+ ]}
+```
+
 **The short version:** a monolith is one deployable application. It's simple to build, test and run, but harder to scale organisationally as it grows. Microservices split the system into independently deployable services, which helps large teams move independently at the cost of distributed-systems complexity.
 
 ## Side by side

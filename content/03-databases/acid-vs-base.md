@@ -1,3 +1,15 @@
+```flow
+{"title": "A bank balance vs a like counter",
+ "metrics": ["Asha's balance", "Likes in Mumbai", "Likes in Singapore"],
+ "nodes": {"u1": "📱 Asha@0,10", "bank": "🏦 Bank DB (ACID)@60,10", "u2": "📱 Fan@0,90", "n1": "🗃️ Mumbai node@45,90", "n2": "🗃️ Singapore node@100,90"},
+ "steps": [
+  {"t": "ACID transfer", "tag": "idea", "s": "Money must be exact. The transfer commits fully or not at all, and every read sees the same balance.", "go": ["u1>bank: send ₹500", "bank>u1: committed"], "m": {"Asha's balance": "₹1,500"}},
+  {"t": "BASE like", "tag": "idea", "s": "A like is written to the nearest node and confirmed instantly. Fast and always available.", "go": ["u2>n1: ❤ like", "n1>u2: ok"], "m": {"Likes in Mumbai": "1,001", "Likes in Singapore": "1,000"}},
+  {"t": "Briefly different", "tag": "problem", "s": "For a moment Mumbai says 1,001 and Singapore says 1,000. Nobody is harmed by that.", "note": {"n2": "!stale"}},
+  {"t": "Eventually equal", "tag": "result", "s": "The nodes sync in the background and agree again.", "go": "n1>n2: sync", "m": {"Likes in Singapore": "+1,001"}, "k": "ACID = correct now, at some cost to speed and availability. BASE = available now, correct soon. Pick per data type."}
+ ]}
+```
+
 ACID and BASE are two philosophies for handling data. ACID puts **correctness first**: every transaction is all-or-nothing and immediately visible. BASE puts **availability and scale first**: the system always answers, and replicas agree eventually. Most large products use both, for different data.
 
 ## ACID in one paragraph

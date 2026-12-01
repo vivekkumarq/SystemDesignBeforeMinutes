@@ -1,3 +1,16 @@
+```flow
+{"title": "Sizing a photo app in 60 seconds",
+ "metrics": ["Requests/day", "Peak QPS", "Storage/year", "Servers"],
+ "nodes": {"dau": "👥 50M daily users@0,50", "req": "📨 Requests@35,15", "qps": "⏱️ Peak QPS@70,15", "srv": "🖥️ Servers@100,15", "up": "📸 Uploads@35,85", "st": "💾 Storage@70,85"},
+ "steps": [
+  {"t": "Start with users", "s": "The interviewer says 50 million people use the app every day. Everything else comes from this one number.", "add": "dau"},
+  {"t": "Requests per day", "s": "Each user opens about 20 screens a day: 50M × 20 = **1 billion requests a day**.", "go": "dau>req: × 20", "m": {"Requests/day": "1B"}},
+  {"t": "Per second", "s": "A day has 86,400 seconds; round it to 100,000. 1B ÷ 100K = 10K per second on average. Peaks run 2–3× that.", "go": "req>qps: ÷ 100K × 3", "m": {"Peak QPS": "~30K"}, "k": "Round hard. 86,400 ≈ 100,000 is close enough and keeps the maths in your head."},
+  {"t": "Storage", "s": "If 1 in 10 users uploads one 2 MB photo a day: 5M × 2 MB = 10 TB a day, about **3.6 PB a year**.", "go": ["dau>up: 5M photos", "up>st: × 2 MB × 365"], "m": {"Storage/year": "~3.6 PB"}},
+  {"t": "Servers", "tag": "result", "s": "If one server handles ~1,000 requests a second, 30K peak needs about 30 servers, plus spares for failures and deploys.", "go": "qps>srv: ÷ 1K", "m": {"Servers": "~40"}}
+ ]}
+```
+
 Back-of-the-envelope estimation means working out, in a couple of minutes and with round numbers, how big a system needs to be. The goal is not precision. The goal is to know the **order of magnitude**: is this 10 requests per second or 100,000? 50 GB or 5 PB? The answer decides whether you need one database or a sharded cluster.
 
 ## The numbers to keep in your head

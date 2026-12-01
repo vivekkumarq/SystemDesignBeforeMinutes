@@ -1,3 +1,16 @@
+```flow
+{"title": "Suggestions before you finish typing",
+ "metrics": ["Response time"],
+ "nodes": {"u": "⌨️ Search box@0,50", "edge": "🌍 Edge cache@33,10", "api": "🖥️ Suggest service@55,50", "trie": "🌳 Prefix index@95,10", "logs": "🗂️ Query logs@55,100", "build": "⚙️ Hourly builder@95,90"},
+ "steps": [
+  {"t": "Type", "s": "The box waits ~100 ms after each keystroke (debounce) before asking, so fast typists don't send every letter.", "go": "u>edge: 'how to m'"},
+  {"t": "Popular prefixes", "s": "Common prefixes are cached at the edge, so many requests never reach the service.", "go": "edge>u: cached top 10", "m": {"Response time": "+~10 ms"}},
+  {"t": "Prefix lookup", "tag": "idea", "s": "Otherwise the service walks an in-memory trie. Each node already stores its top suggestions, so no searching is needed.", "go": ["edge>api: miss", "api>trie: 'how to m'", "trie>api: make tea, meditate…"], "m": {"Response time": "~40 ms"}},
+  {"t": "Learn from searches", "s": "Every completed search is logged.", "go": "api>logs: 'how to make tea'"},
+  {"t": "Rebuild", "tag": "result", "s": "An offline job counts queries, filters bad ones, and builds a new trie every hour, which is swapped in.", "go": ["logs>build: counts", "build>trie: new index"], "k": "Precompute top-k per prefix, serve from memory and edge caches, rebuild offline."}
+ ]}
+```
+
 ## The brief
 
 Design **search autocomplete** (typeahead) for a large search engine or e-commerce site: as the user types each character, show the top 5–10 suggested queries.

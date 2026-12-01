@@ -1,3 +1,14 @@
+```flow
+{"title": "A message to #engineering",
+ "nodes": {"s": "💬 Sender@0,50", "ga": "🔌 Gateway A@33,50", "ch": "📡 Channel server@66,50", "gb": "🔌 Gateway B@100,8", "gc": "🔌 Gateway C@100,92", "db": "🗄️ Messages DB@66,100"},
+ "steps": [
+  {"t": "Send", "s": "The message travels over the sender's WebSocket to their gateway, then to the server that owns #engineering.", "go": ["s>ga: 'Deploy done'", "ga>ch: #engineering"]},
+  {"t": "Store", "s": "It is stored durably with an ordered ID.", "go": "ch>db: save"},
+  {"t": "Fan out", "tag": "idea", "s": "The channel server knows which gateways have #engineering members connected and sends it only to those.", "go": [["ch>gb", "ch>gc"]]},
+  {"t": "Delivered", "tag": "result", "s": "Each gateway pushes the message to its connected members' apps.", "note": {"gb": "12 members", "gc": "8 members"}, "k": "Route by channel, fan out only to gateways that need it, store before you broadcast."}
+ ]}
+```
+
 **In one line:** every client keeps one persistent WebSocket to a gateway; messages are saved first, then published to the channel's topic in a pub/sub layer, which fans them out only to the gateway servers that have members of that channel connected.
 
 > [!REAL] An office intercom per room

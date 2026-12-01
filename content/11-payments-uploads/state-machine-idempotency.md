@@ -1,3 +1,16 @@
+```flow
+{"title": "A payment that times out",
+ "metrics": ["Payment state", "Times charged"],
+ "nodes": {"c": "📱 Checkout@0,50", "ps": "💳 Payment service@40,50", "db": "🗄️ Payments table@40,100", "net": "🏦 Card network@100,50"},
+ "steps": [
+  {"t": "Create", "s": "The checkout sends an idempotency key. The payment is stored as CREATED.", "go": ["c>ps: pay (key k-77)", "ps>db: CREATED"], "m": {"Payment state": "CREATED", "Times charged": "0"}},
+  {"t": "Send", "s": "The request goes to the card network and the state becomes PENDING.", "go": ["ps>net: authorise ₹999", "ps>db: PENDING"], "m": {"Payment state": "PENDING"}},
+  {"t": "Timeout", "tag": "problem", "s": "No reply. Did it go through? Blindly retrying might charge the card twice.", "go": "net>ps!: …no reply", "m": {"Payment state": "!UNKNOWN"}},
+  {"t": "Ask, don't retry", "tag": "fix", "s": "Query the network for the status of this payment ID. It succeeded.", "go": ["ps>net: status of p-123?", "net>ps: approved", "ps>db: SUCCEEDED"], "m": {"Payment state": "+SUCCEEDED", "Times charged": "+1"}},
+  {"t": "Duplicate click", "tag": "result", "s": "The user clicks Pay again. Same key, so the stored result is returned and nothing new is charged. Illegal moves (FAILED → SUCCEEDED) are rejected.", "go": ["c>ps: pay (key k-77)", "ps>c: already SUCCEEDED"], "k": "A state machine with allowed transitions + idempotency keys + status checks instead of blind retries."}
+ ]}
+```
+
 Two ideas make payment code safe: model every payment as an explicit **state machine**, and make every operation **idempotent** so retries can never charge twice.
 
 ## Why payments need a state machine

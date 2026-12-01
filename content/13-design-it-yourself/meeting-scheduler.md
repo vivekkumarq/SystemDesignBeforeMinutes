@@ -1,3 +1,15 @@
+```flow
+{"title": "Find 30 minutes for 8 people",
+ "nodes": {"u": "👩 Organiser@0,50", "api": "🖥️ Scheduler@35,50", "cal": "📅 Calendars@78,8", "room": "🚪 Rooms@78,92", "inv": "✉️ Invites@100,50"},
+ "steps": [
+  {"t": "Request", "s": "'30 minutes, these 8 people, next week, a room for 8.' Times are stored in UTC and shown in each person's zone.", "go": "u>api: find a slot"},
+  {"t": "Busy times", "s": "Fetch everyone's busy intervals, with recurring meetings expanded for the week.", "go": ["api>cal: free/busy × 8", "cal>api: busy intervals"]},
+  {"t": "Merge and find gaps", "tag": "idea", "s": "Sort and merge all busy intervals; the gaps of 30 minutes or more inside working hours are candidates.", "note": {"api": "Tue 3:00 pm ✓"}},
+  {"t": "Book the room", "tag": "problem", "s": "Two organisers try to book the same room for the same slot. A unique constraint on (room, time) lets only one succeed.", "go": [["api>room: book R4 Tue 3pm", "api>room: book R4 Tue 3pm"], ["room>api: ok", "room>api!: taken"]]},
+  {"t": "Invite", "tag": "result", "s": "Invites go out, and the attendees' calendars update.", "go": "api>inv: send 8 invites", "k": "Interval merging for availability, UTC internally, and atomic room booking."}
+ ]}
+```
+
 ## The brief
 
 Design a **meeting scheduler** like the scheduling part of Google Calendar or Outlook:

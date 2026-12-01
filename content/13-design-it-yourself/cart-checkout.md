@@ -1,3 +1,15 @@
+```flow
+{"title": "A cart that follows you, and a safe checkout",
+ "nodes": {"l": "💻 Laptop@0,10", "p": "📱 Phone@0,90", "cart": "🛒 Cart service@35,50", "store": "🗄️ Cart store@70,8", "co": "🧾 Checkout@70,92", "inv": "📦 Inventory@100,50"},
+ "steps": [
+  {"t": "Add on laptop", "s": "Items are saved against the user ID, not the device.", "go": ["l>cart: add phone", "cart>store: cart:7 += phone"]},
+  {"t": "Open on phone", "s": "The phone loads the same cart.", "go": ["p>cart: my cart", "cart>store: get cart:7", "cart>p: phone ×1"]},
+  {"t": "Re-price", "tag": "idea", "s": "At checkout, prices and offers are recalculated; the cart's saved price is only a hint.", "go": ["p>co: checkout", "co>cart: items", "co>inv: current price"]},
+  {"t": "Hold stock", "s": "Stock is reserved for 10 minutes while the customer pays.", "go": ["co>inv: reserve 1 (10 min)", "inv>co: reserved"]},
+  {"t": "Paid, or released", "tag": "result", "s": "On payment the reservation becomes an order; if payment fails or times out, the reservation is released.", "go": "co>inv: confirm", "k": "Cart by user ID, prices recalculated at checkout, stock held briefly, released on failure."}
+ ]}
+```
+
 ## The brief
 
 Design the **shopping cart and checkout** for a large e-commerce site:

@@ -1,3 +1,15 @@
+```flow
+{"title": "Borrowing copy #3",
+ "nodes": {"m": "🙋 Member@0,50", "lib": "🏛️ Library service@40,50", "book": "📘 Book (title)@85,8", "copy": "📗 Copy #3@100,50", "loan": "🧾 Loan@85,92"},
+ "steps": [
+  {"t": "Search a title", "s": "A Book is the title; the library owns several physical Copies of it.", "go": ["m>lib: 'Clean Code'", "lib>book: find"]},
+  {"t": "Pick a free copy", "tag": "idea", "s": "Members borrow copies, not books. Copy #3 is on the shelf.", "go": ["book>copy: available copies?", "copy>lib: #3 free"]},
+  {"t": "Check limits", "s": "The member has 2 of 3 allowed loans, so they can borrow.", "note": {"m": "2 / 3 loans"}},
+  {"t": "Create a loan", "s": "A Loan links member and copy with a due date 14 days away.", "go": ["lib>loan: due 15 May", "lib>copy: status = ON_LOAN"]},
+  {"t": "Late return", "tag": "result", "s": "Returned 3 days late, a fine is calculated by a fine policy.", "go": ["m>lib: return #3", "lib>loan: 3 days late → ₹30"], "k": "Separate Book from Copy, track Loans with due dates, keep fines in a policy class."}
+ ]}
+```
+
 
 > [!REAL] Your college library
 > Books have copies; members borrow copies, not books; there's a limit per member, due dates and fines. Getting "book vs copy" right is the key modelling step.

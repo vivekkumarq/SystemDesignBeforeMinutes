@@ -1,3 +1,14 @@
+```flow
+{"title": "A guard in front of the vault",
+ "nodes": {"c": "🖥️ Caller@0,50", "px": "🛡️ Proxy@45,50", "real": "🏦 Real service@100,50"},
+ "steps": [
+  {"t": "Same interface", "s": "The proxy implements exactly the same interface as the real service, so callers can't tell the difference.", "add": "c px real"},
+  {"t": "Protection", "tag": "idea", "s": "A protection proxy checks permissions before passing the call on.", "go": ["c>px: getStatement(user 9)", "px>c!: not allowed"]},
+  {"t": "Lazy loading", "tag": "idea", "s": "A virtual proxy creates the expensive real object only when it's first needed.", "go": ["c>px: getStatement(user 7)", "px>real: create + call", "real>px: statement"]},
+  {"t": "Caching", "tag": "result", "s": "A caching proxy remembers results and skips the real call next time.", "go": ["c>px: getStatement(user 7)", "px>c: cached"], "k": "A proxy controls access to another object: security, laziness, caching, logging or remoteness."}
+ ]}
+```
+
 **Intent:** provide a **stand-in** object with the same interface as the real one, so you can **control access** to it: create it lazily, check permissions, cache results, call it remotely, or add logging, without the client knowing.
 
 **Family:** structural.

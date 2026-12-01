@@ -1,3 +1,16 @@
+```flow
+{"title": "Four ways a cache can hurt you",
+ "metrics": ["Database load"],
+ "nodes": {"u": "👥 Thousands of users@0,50", "app": "🖥️ App servers@35,50", "c": "⚡ Cache@80,10", "db": "🗄️ Database@80,90"},
+ "steps": [
+  {"t": "Stampede", "tag": "problem", "s": "A hugely popular key expires. Thousands of requests miss at the same moment and all hit the database.", "go": [["u>app", "u>app"], ["app>c: get", "app>c: get"], ["app>db: same query", "app>db: same query"]], "note": {"db": "!1,000 copies"}, "m": {"Database load": "!×1,000"}},
+  {"t": "Fix: one fetch", "tag": "fix", "s": "Let one request rebuild the value while the others wait or get the slightly old copy (a lock or 'single flight').", "go": ["app>db: one query", "db>app: row", "app>c: set"], "m": {"Database load": "+×1"}},
+  {"t": "Penetration", "tag": "problem", "s": "Requests for IDs that don't exist always miss, so they always reach the database. Attackers love this.", "go": ["u>app: id=-1", "app>c: get", "c>app: miss", "app>db!: not found"], "m": {"Database load": "!high"}},
+  {"t": "Fix: cache 'nothing'", "tag": "fix", "s": "Cache the empty answer briefly, or check a Bloom filter of valid IDs first.", "go": ["app>c: set id=-1 → null 60s"], "m": {"Database load": "+normal"}},
+  {"t": "Avalanche", "tag": "problem", "s": "Many keys loaded at the same time also expire at the same time. Add random jitter to TTLs so they spread out.", "note": {"c": "!mass expiry at 10:00"}, "k": "Stampede → single flight. Penetration → cache nulls or Bloom filter. Avalanche → TTL jitter. Hot key → replicate it or cache locally."}
+ ]}
+```
+
 Caches fail in a few recurring, well-known ways. Each one can turn a cache from a performance aid into the cause of an outage. Interviewers love these because they show whether you have run a cache under real load.
 
 ## 1. Cache stampede (thundering herd / dog-piling)

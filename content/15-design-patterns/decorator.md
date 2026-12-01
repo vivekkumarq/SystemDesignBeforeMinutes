@@ -1,3 +1,15 @@
+```flow
+{"title": "Toppings that wrap a pizza",
+ "metrics": ["price()"],
+ "nodes": {"base": "🍕 Base pizza · ₹200@0,30", "ch": "🧀 Cheese · +₹50@33,75", "ol": "🫒 Olives · +₹40@66,25", "ja": "🌶️ Jalapeños · +₹30@100,70"},
+ "steps": [
+  {"t": "Base", "s": "Start with a plain pizza.", "add": "base", "m": {"price()": "₹200"}},
+  {"t": "Wrap", "tag": "idea", "s": "Each topping wraps the previous object and implements the same `Pizza` interface.", "add": "ch-base ol-ch ja-ol"},
+  {"t": "Call flows in", "s": "`price()` on the outermost wrapper calls the one inside it, all the way down.", "go": ["ja>ol: price()", "ol>ch: price()", "ch>base: price()"]},
+  {"t": "Totals flow out", "tag": "result", "s": "Each layer adds its cost on the way back: 200 + 50 + 40 + 30.", "go": ["base>ch: 200", "ch>ol: 250", "ol>ja: 290"], "m": {"price()": "+₹320"}, "k": "Decorators add behaviour by wrapping, so you avoid a subclass for every combination."}
+ ]}
+```
+
 **Intent:** attach extra responsibilities to an object **dynamically**, by wrapping it in objects that share its interface, instead of creating a subclass for every combination.
 
 **Family:** structural.

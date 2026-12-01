@@ -1,3 +1,15 @@
+```flow
+{"title": "Not the loudest, the suddenly loud",
+ "metrics": ["#GoodMorning vs normal", "#LastBallSix vs normal"],
+ "nodes": {"tw": "🐦 Post stream@0,50", "cnt": "🧮 Per-minute counters@38,50", "base": "📊 Usual levels@75,8", "tr": "🔥 Trending@100,60"},
+ "steps": [
+  {"t": "Count", "s": "Hashtags are counted in sliding time windows, per region.", "go": [["tw>cnt: #GoodMorning", "tw>cnt: #LastBallSix"]]},
+  {"t": "Compare to normal", "tag": "idea", "s": "Each count is compared with that tag's usual level at this time of day.", "go": ["cnt>base: compare", "base>cnt: usual levels"]},
+  {"t": "Big but normal", "s": "#GoodMorning is huge every morning, so its ratio is about 1×. Not trending.", "m": {"#GoodMorning vs normal": "1×"}},
+  {"t": "Sudden spike", "tag": "result", "s": "#LastBallSix jumps from 100 to 50,000 an hour after a match finish. That's 500× normal.", "go": "cnt>tr: #LastBallSix", "m": {"#LastBallSix vs normal": "+500×"}, "k": "Trending = growth against a baseline, with spam and bot filtering on top."}
+ ]}
+```
+
 **In one line:** stream every post through a pipeline that extracts terms and hashtags, counts them in short time windows, and ranks terms whose **current rate is unusually high compared with their normal baseline**, not just the most frequent terms.
 
 > [!REAL] Not the loudest, the suddenly loud

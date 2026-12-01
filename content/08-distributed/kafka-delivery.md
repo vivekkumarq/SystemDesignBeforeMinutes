@@ -1,3 +1,16 @@
+```flow
+{"title": "At-most-once, at-least-once, exactly-once",
+ "metrics": ["Times processed"],
+ "nodes": {"k": "🗃️ Kafka partition@0,50", "c": "📥 Consumer@45,50", "off": "📒 Committed offset@45,100", "db": "🗄️ Wallet DB@100,50"},
+ "steps": [
+  {"t": "Commit first", "tag": "problem", "s": "**At-most-once:** commit the offset, then process. Crash in between and the message is skipped forever.", "go": ["k>c: +₹100 (msg 41)", "c>off: commit 42", "c>db!: crashed"], "m": {"Times processed": "!0"}},
+  {"t": "Process first", "tag": "idea", "s": "**At-least-once:** process, then commit. Crash in between and the message comes again after restart.", "go": ["k>c: +₹100 (msg 41)", "c>db: credit", "c>off!: crashed before commit"], "m": {"Times processed": "1 so far"}},
+  {"t": "Duplicate", "tag": "problem", "s": "After restart the consumer re-reads message 41. Without protection the wallet is credited twice.", "go": ["k>c: msg 41 again", "c>db: credit again?"], "m": {"Times processed": "!2"}},
+  {"t": "Idempotent write", "tag": "fix", "s": "Store the message ID with the credit. The second attempt sees it was already applied and does nothing.", "go": ["c>db: credit if msg 41 not seen", "db>c: already applied"], "m": {"Times processed": "+effectively 1"}},
+  {"t": "Exactly-once", "tag": "result", "s": "Kafka transactions can commit the output and the offset together, for Kafka-to-Kafka pipelines. For external systems, at-least-once plus idempotency is the usual answer.", "k": "Default to at-least-once and make every consumer idempotent."}
+ ]}
+```
+
 "Will every message arrive exactly once?" is one of the most common Kafka interview questions. The honest answer depends on choices at three points: the **producer**, the **broker** and the **consumer**.
 
 ## The three guarantees

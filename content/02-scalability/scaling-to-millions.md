@@ -1,3 +1,17 @@
+```flow
+{"title": "From one user to ten million",
+ "metrics": ["Users"],
+ "nodes": {"u": "👥 Users@0,50", "cdn": "🌍 CDN@33,0", "lb": "⚖️ Load balancer@33,62", "w1": "🖥️ Web 1@62,20", "w2": "🖥️ Web 2@62,92", "c": "⚡ Cache@95,0", "db": "🗄️ Primary DB@100,50", "rr": "🗄️ Read replica@95,100"},
+ "steps": [
+  {"t": "One box", "s": "Day one: the app and its database run on one server. Perfectly fine for a few users.", "go": "u>w1: GET /", "note": {"w1": "app + DB"}, "m": {"Users": "1–100"}},
+  {"t": "Split the DB", "s": "Move the database to its own machine so each can be sized and backed up separately.", "go": ["u>w1", "w1>db: query"], "m": {"Users": "1K"}},
+  {"t": "Load balancer", "tag": "fix", "s": "Add a second web server behind a load balancer. No more single web box to fail.", "cut": "u-w1", "add": "w2-db", "go": ["u>lb", ["lb>w1", "lb>w2"]], "m": {"Users": "100K"}},
+  {"t": "Cache", "tag": "fix", "s": "Hot data such as profiles and product pages comes from memory. The database load drops sharply.", "go": ["w1>c: profile?", "c>w1: hit"], "m": {"Users": "1M"}},
+  {"t": "Read replicas", "s": "Most traffic is reads, so copy the database and send reads to the copy.", "go": ["db>rr: replicate", "w2>rr: read"], "m": {"Users": "5M"}},
+  {"t": "CDN", "tag": "result", "s": "Images, CSS and video come from a CDN near each user, not from your servers.", "go": ["u>cdn: logo.png", "cdn>u: from Mumbai edge"], "m": {"Users": "+10M"}, "k": "Each step removes the current bottleneck. Don't build the 10M-user design for 100 users."}
+ ]}
+```
+
 The best way to understand how large systems are built is to watch one grow. Here is the typical path a web application takes from its first user to tens of millions, and the reason for each step. In an interview, this story is a strong answer to "how would you scale this?".
 
 ## Stage 1: one server (≈ 0 – 1,000 users)

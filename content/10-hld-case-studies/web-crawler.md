@@ -1,3 +1,16 @@
+```flow
+{"title": "One loop of a polite web crawler",
+ "metrics": ["Pages fetched"],
+ "nodes": {"fr": "📋 URL frontier@0,50", "f": "🕷️ Fetcher@35,50", "web": "🌐 Websites@70,0", "st": "🗄️ Page store@100,50", "p": "🧩 Parser@70,100", "seen": "🌸 Seen-URL filter@35,100"},
+ "steps": [
+  {"t": "Next URL", "s": "The frontier hands out URLs by priority, and never too many to the same host at once.", "go": "fr>f: news.example/article-1", "note": {"fr": "1 req/s per host"}},
+  {"t": "Be polite", "s": "Check the site's robots.txt (cached), then fetch the page.", "go": ["f>web: GET robots.txt", "f>web: GET article-1", "web>f: HTML"], "m": {"Pages fetched": "1"}},
+  {"t": "Store", "s": "Save the raw page; skip it if the content hash matches a page already stored.", "go": "f>st: page + hash"},
+  {"t": "Extract links", "s": "The parser pulls out 80 links.", "go": ["st>p: parse", "p>seen: 80 links"]},
+  {"t": "Skip what's seen", "tag": "result", "s": "A Bloom filter discards URLs already crawled; the 12 new ones join the frontier.", "go": "seen>fr: 12 new URLs", "k": "Frontier (priority + politeness), fetchers, dedupe of URLs and content, and a loop that runs billions of times."}
+ ]}
+```
+
 Design a web crawler like Googlebot: starting from seed URLs, continuously discover and download billions of web pages, politely and efficiently, and hand them to an indexer.
 
 ## 1. Requirements

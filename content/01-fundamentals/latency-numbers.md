@@ -1,3 +1,16 @@
+```flow
+{"title": "How far away is the answer?",
+ "metrics": ["Real time", "If RAM took 1 second"],
+ "nodes": {"cpu": "🧠 CPU@0,50", "ram": "🧮 Memory@30,10", "ssd": "💽 SSD@30,90", "dc": "🏢 Same data centre@65,50", "far": "🌏 Mumbai → Virginia@100,50"},
+ "steps": [
+  {"t": "Memory", "s": "Reading from RAM takes about 100 nanoseconds. Let's pretend that is **1 second** so the others make sense.", "go": ["cpu>ram: read", "ram>cpu: value"], "m": {"Real time": "~100 ns", "If RAM took 1 second": "1 s"}},
+  {"t": "SSD", "s": "A random read from an SSD is about 1,000× slower than memory.", "go": ["cpu>ssd: read", "ssd>cpu: block"], "m": {"Real time": "~100 µs", "If RAM took 1 second": "~17 min"}},
+  {"t": "Next rack", "s": "A round trip to another server in the same data centre: about half a millisecond.", "go": ["cpu>dc: request", "dc>cpu: reply"], "m": {"Real time": "~0.5 ms", "If RAM took 1 second": "~1.4 hours"}},
+  {"t": "Other continent", "tag": "problem", "s": "Mumbai to the US east coast and back is about 150–200 ms, and no amount of money makes light go faster.", "go": ["cpu>far: request", "far>cpu: reply"], "m": {"Real time": "!~150 ms", "If RAM took 1 second": "!~17 days"}},
+  {"t": "So what?", "tag": "result", "s": "This is why we cache in memory, keep data near users with CDNs and avoid chatty cross-region calls.", "k": "Memory ≪ SSD ≪ same-DC network ≪ cross-continent. Each step is roughly 10–1,000× slower.", "hot": "far"}
+ ]}
+```
+
 Designing a fast system starts with knowing what is slow. The numbers below are approximate and shift with hardware generations, but their **ratios** have stayed remarkably stable. Those ratios are what you reason with.
 
 ## The cheatsheet

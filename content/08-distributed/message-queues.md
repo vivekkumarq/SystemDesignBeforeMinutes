@@ -1,3 +1,16 @@
+```flow
+{"title": "Orders pile up at dinner time",
+ "metrics": ["Messages waiting"],
+ "nodes": {"api": "🖥️ Order API@0,50", "q": "📨 Queue@40,50", "w1": "⚙️ Worker 1@88,8", "w2": "⚙️ Worker 2@88,60", "dlq": "🪦 Dead-letter queue@40,100"},
+ "steps": [
+  {"t": "Enqueue and reply", "s": "The API drops each order on a queue and replies at once. Workers pull orders at their own pace.", "go": ["api>q: order 1", "q>w1: order 1"], "m": {"Messages waiting": "0"}},
+  {"t": "8 p.m. spike", "tag": "problem", "s": "Orders arrive faster than one worker can process them. The queue absorbs the burst instead of the API falling over.", "go": [["api>q", "api>q", "api>q"]], "m": {"Messages waiting": "!4,200"}},
+  {"t": "Add a worker", "tag": "fix", "s": "Scale consumers based on queue depth. Two workers drain it twice as fast.", "go": [["q>w1", "q>w2"]], "m": {"Messages waiting": "+900"}},
+  {"t": "Worker crashes", "tag": "problem", "s": "Worker 1 dies mid-order without acknowledging it. The queue redelivers it to Worker 2, so handlers must be idempotent.", "down": "w1", "go": ["q>w2: order 77 (again)"]},
+  {"t": "Poison message", "tag": "result", "s": "An order that fails 3 times is moved to a dead-letter queue for a human to inspect, so it can't block the rest.", "go": "q>dlq: order 91 (3 failures)", "k": "Queues decouple, buffer spikes and retry failures. Expect at-least-once delivery and design for duplicates."}
+ ]}
+```
+
 A message queue (or broker) sits between producers and consumers. Producers put messages in; consumers take them out and process them, at their own pace. Queues are how large systems decouple services, absorb spikes and do work asynchronously.
 
 ## Why use a queue

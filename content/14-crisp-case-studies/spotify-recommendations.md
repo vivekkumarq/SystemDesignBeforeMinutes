@@ -1,3 +1,15 @@
+```flow
+{"title": "Learning your taste overnight, picking songs in milliseconds",
+ "nodes": {"plays": "🎧 Listening history@0,50", "train": "🏭 Offline training@38,8", "vec": "🧭 Taste vectors@80,8", "srv": "⚡ Recommender@80,92", "app": "📱 App@38,92"},
+ "steps": [
+  {"t": "Collect", "s": "Every play, skip and save is logged.", "go": "plays>train: billions of events"},
+  {"t": "Learn offline", "tag": "idea", "s": "Batch jobs learn a vector for each user and song: songs you'd like end up 'near' you.", "go": "train>vec: user + song vectors"},
+  {"t": "Candidates", "s": "When you open the app, the nearest few hundred songs are pulled from a vector index.", "go": ["app>srv: home screen", "srv>vec: nearest to user 7", "vec>srv: 300 songs"]},
+  {"t": "Rank in context", "s": "A fast model re-ranks them using the moment: time of day, device, what you just played.", "go": "srv>app: 30 picks"},
+  {"t": "Feedback", "tag": "result", "s": "Skips and saves flow back into tomorrow's training.", "go": "app>plays: skipped #4", "k": "Heavy learning offline, light ranking online, and a feedback loop."}
+ ]}
+```
+
 **In one line:** heavy machine learning runs offline to learn compact "taste vectors" for users and tracks; at request time the system quickly retrieves candidate tracks near your vector, ranks them with fresh signals from what you're doing right now, and serves the result from cache.
 
 > [!REAL] A music-shop owner who knows your taste

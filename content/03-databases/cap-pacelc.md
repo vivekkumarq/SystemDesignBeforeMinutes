@@ -1,3 +1,16 @@
+```flow
+{"title": "The cable between two data centres breaks",
+ "metrics": ["Write latency"],
+ "nodes": {"u1": "📱 Riya@0,15", "d1": "🏢 Mumbai DC@33,50", "d2": "🏢 Chennai DC@67,50", "u2": "📱 Kiran@100,85"},
+ "steps": [
+  {"t": "Normal day", "s": "Riya books seat 14A in Mumbai and the booking is copied to Chennai.", "go": ["u1>d1: book 14A", "d1>d2: replicate"], "m": {"Write latency": "20 ms"}},
+  {"t": "Partition", "tag": "problem", "s": "The link between the data centres fails. Both are up, but they can't talk.", "go": "d1>d2!: link down", "note": {"d2": "!can't reach Mumbai"}},
+  {"t": "Choose C", "tag": "idea", "s": "**Consistency first:** Chennai refuses bookings it can't confirm. No double booking, but Kiran sees an error.", "go": ["u2>d2: book 14A", "d2>u2!: try again later"]},
+  {"t": "Choose A", "tag": "idea", "s": "**Availability first:** Chennai accepts the booking. Kiran is happy now, but 14A may be sold twice and must be fixed later.", "go": ["u2>d2: book 14A", "d2>u2: confirmed"], "note": {"d2": "!conflict later"}},
+  {"t": "PACELC", "tag": "result", "s": "Even with no partition there's a choice: wait for the other DC to confirm (consistent, slower) or reply at once (faster, may be stale).", "go": ["u1>d1: book", "d1>d2: sync", "d2>d1: ack", "d1>u1: ok"], "m": {"Write latency": "!45 ms"}, "k": "During a Partition choose Availability or Consistency; Else choose Latency or Consistency."}
+ ]}
+```
+
 The CAP theorem is the most quoted, and most misquoted, idea in distributed systems. PACELC extends it to cover what happens when nothing is broken, which is most of the time.
 
 ## CAP

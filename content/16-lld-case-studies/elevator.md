@@ -1,3 +1,14 @@
+```flow
+{"title": "Why the lift doesn't zig-zag",
+ "nodes": {"ctl": "🧠 Controller@0,0", "car": "🛗 Lift at G@0,100", "f3": "3️⃣ Floor 3@33,66", "f6": "6️⃣ Floor 6@66,33", "f9": "9️⃣ Floor 9@100,0"},
+ "steps": [
+  {"t": "Requests arrive", "s": "People press buttons on floors 6, 3 and 9, in that order, while the lift is at the ground floor.", "add": "ctl car f3 f6 f9", "note": {"ctl": "queue: 6, 3, 9"}},
+  {"t": "Sort by direction", "tag": "idea", "s": "Going up, the controller serves requests in floor order, not arrival order (the SCAN algorithm).", "note": {"ctl": "up: 3 → 6 → 9"}},
+  {"t": "Up the shaft", "s": "Stop at 3, then 6, then 9.", "go": ["car>f3: stop", "f3>f6: stop", "f6>f9: stop"]},
+  {"t": "Then turn around", "tag": "result", "s": "Only after the last upward stop does it reverse and serve downward calls.", "go": "f9>car: going down", "k": "Like a bus route: finish one direction, then come back. Classes: Elevator, Controller, Request, Direction, a scheduling strategy."}
+ ]}
+```
+
 
 > [!REAL] The lift in your office building
 > A lift going up keeps stopping at floors on its way up before turning around, like a bus finishing its route. That's the SCAN algorithm, and it's why the lift doesn't zig-zag between floors.

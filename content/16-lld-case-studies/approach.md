@@ -1,3 +1,16 @@
+```flow
+{"title": "From problem statement to classes",
+ "nodes": {"req": "📋 Requirements@0,50", "cls": "🧱 Classes@33,8", "rel": "🔗 Relationships@66,8", "api": "🧭 Methods@33,92", "pat": "🧩 Patterns@66,92", "conc": "🔒 Concurrency@100,50"},
+ "steps": [
+  {"t": "Clarify", "s": "Pin down scope: what must the system do, and what's out?", "add": "req"},
+  {"t": "Nouns → classes", "tag": "idea", "s": "'A customer books a seat for a show' gives Customer, Seat, Show and Booking.", "go": "req>cls: nouns"},
+  {"t": "Verbs → methods", "s": "'books' becomes `book(show, seats)`. Decide who owns each behaviour.", "go": "req>api: verbs"},
+  {"t": "Relationships", "s": "A Show has many Seats; a Booking references a Show and Seats.", "go": "cls>rel: has-a / is-a"},
+  {"t": "Patterns where they fit", "s": "Pricing rules → strategy. Booking lifecycle → state. Notifications → observer.", "go": "api>pat: strategy, state, observer"},
+  {"t": "Concurrency", "tag": "result", "s": "Two users, one seat: say exactly how you stop both getting it (a lock or atomic compare-and-set).", "go": [["rel>conc", "pat>conc"]], "k": "Requirements → nouns/verbs → relationships → patterns → concurrency."}
+ ]}
+```
+
 A low-level design (LLD) or machine-coding round asks you to design classes, and often write working code, for a contained system: a parking lot, an elevator, a vending machine. It tests object-oriented modelling, clean code and extensibility rather than distributed systems.
 
 ## What interviewers evaluate

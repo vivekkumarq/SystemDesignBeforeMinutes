@@ -1,3 +1,14 @@
+```flow
+{"title": "A shortlist prepared before you ask",
+ "nodes": {"g": "🕸️ Connection graph@0,50", "job": "🌙 Overnight job@38,8", "kv": "🗄️ Shortlist store@80,8", "rank": "⚖️ Live filter@80,92", "app": "📱 App@38,92"},
+ "steps": [
+  {"t": "Friends of friends", "tag": "idea", "s": "Overnight, a job counts mutual connections and shared schools or employers for every member.", "go": "g>job: 2-hop counts"},
+  {"t": "Store the top 100", "s": "Each member's best 100 candidates are written to a fast key-value store.", "go": "job>kv: user 7 → 100 people"},
+  {"t": "Open the page", "s": "Your shortlist is read in one lookup.", "go": ["app>kv: PYMK for 7", "kv>rank: 100 people"]},
+  {"t": "Filter live", "tag": "result", "s": "Anyone you've connected to or dismissed since last night is removed before display.", "go": "rank>app: 20 suggestions", "k": "Precompute the expensive graph work; apply fresh filters at read time."}
+ ]}
+```
+
 **In one line:** "People You May Know" is mostly **precomputed**: batch graph jobs find friends-of-friends and other signals, a model scores the candidates, and each user's top suggestions are stored ready to serve, then lightly refreshed by real-time events such as a new connection.
 
 > [!REAL] The matchmaker's list prepared in advance

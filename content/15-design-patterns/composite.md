@@ -1,3 +1,15 @@
+```flow
+{"title": "Size of a folder full of folders",
+ "metrics": ["Total size"],
+ "nodes": {"root": "📁 Projects@50,0", "d": "📁 Designs@15,50", "n": "📄 notes.txt · 2 MB@85,50", "l": "🖼️ logo.png · 5 MB@0,100", "h": "🖼️ hero.png · 8 MB@35,100"},
+ "steps": [
+  {"t": "Ask the root", "s": "Call `size()` on the top folder. Files and folders share the same interface.", "add": "root-d root-n d-l d-h"},
+  {"t": "Folders ask children", "tag": "idea", "s": "A folder's size is the sum of its children's sizes, so it asks each one.", "go": [["root>d: size()", "root>n: size()"], ["d>l: size()", "d>h: size()"]]},
+  {"t": "Files answer", "s": "Files simply return their own size.", "go": [["l>d: 5", "h>d: 8", "n>root: 2"], "d>root: 13"]},
+  {"t": "Total", "tag": "result", "s": "The caller never cared which nodes were folders.", "m": {"Total size": "15 MB"}, "k": "Composite treats single items and groups the same way, so trees are easy to work with."}
+ ]}
+```
+
 **Intent:** compose objects into **tree structures** and let clients treat individual objects (leaves) and groups (composites) **the same way**.
 
 **Family:** structural.

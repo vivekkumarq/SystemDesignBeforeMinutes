@@ -1,3 +1,16 @@
+```flow
+{"title": "Small model first, big model if needed",
+ "metrics": ["Average cost"],
+ "nodes": {"u": "🙋 Requests@0,50", "rt": "🧭 Router@35,50", "sm": "🐇 Small model@75,8", "lg": "🦉 Large model@75,92", "chk": "✅ Confidence check@100,50"},
+ "steps": [
+  {"t": "Easy request", "s": "'What's your return window?' goes to the small, cheap model.", "go": ["u>rt: easy", "rt>sm: answer"]},
+  {"t": "Confident", "s": "The check passes, so the cheap answer is returned.", "go": ["sm>chk: answer", "chk>u: ✓"], "m": {"Average cost": "+low"}},
+  {"t": "Hard request", "tag": "problem", "s": "A tricky multi-step question goes to the small model first, but the check scores it as low confidence.", "go": ["u>rt: hard", "rt>sm: answer", "sm>chk!: low confidence"]},
+  {"t": "Escalate", "tag": "fix", "s": "The same question is passed to the large model.", "go": ["chk>lg: escalate", "lg>u: good answer"]},
+  {"t": "Net effect", "tag": "result", "s": "Most traffic stays on the small model, and quality holds on the hard cases.", "m": {"Average cost": "+60% cheaper than all-large"}, "k": "Route by difficulty: a cascade of small → large models, guarded by evals."}
+ ]}
+```
+
 "Which model should we use?" is a system design question: it trades quality against latency, cost, privacy and operational effort. This lesson gives you a way to choose and to serve models sensibly.
 
 ## Kinds of models you might use

@@ -1,3 +1,16 @@
+```flow
+{"title": "One limit shared by many gateway servers",
+ "metrics": ["User 7 this minute"],
+ "nodes": {"u": "📱 Clients@0,50", "gw": "🚪 Gateway nodes@40,50", "redis": "🧠 Shared counters@88,8", "api": "🖥️ API@88,92"},
+ "steps": [
+  {"t": "Count centrally", "tag": "idea", "s": "Any gateway node may receive user 7's request, so the count lives in a shared store such as Redis.", "go": ["u>gw: request", "gw>redis: INCR u7:12:04", "redis>gw: 57"], "m": {"User 7 this minute": "57 / 100"}},
+  {"t": "Allowed", "s": "Under the limit, so the request continues to the API.", "go": ["gw>api", "api>u: 200"]},
+  {"t": "Over the limit", "tag": "problem", "s": "Request 101 in the same minute is refused with 429 and a Retry-After header.", "go": ["u>gw: request", "gw>redis: INCR", "redis>gw: 101", "gw>u!: 429"], "m": {"User 7 this minute": "!101 / 100"}},
+  {"t": "Atomic check", "s": "Increment-and-check must be one atomic step (a Lua script or INCR + EXPIRE), or two nodes can both let request 100 through.", "note": {"redis": "+atomic script"}},
+  {"t": "Store down", "tag": "result", "s": "If Redis fails, fail open with a looser local limit per node rather than blocking every user.", "down": "redis", "go": ["u>gw", "gw>api"], "note": {"gw": "local fallback"}, "k": "Shared counters, atomic updates, a sensible algorithm (sliding window or token bucket) and a fallback plan."}
+ ]}
+```
+
 Design a distributed rate limiter that protects a fleet of API servers: limit each client to a configured number of requests per time window, consistently across all servers, with minimal added latency.
 
 ## 1. Requirements

@@ -1,3 +1,16 @@
+```flow
+{"title": "The cache is full: who has to leave?",
+ "metrics": ["Slots used", "Evicted"],
+ "nodes": {"p": "🍕 pizza@0,10", "b": "🍔 burger@0,50", "s": "🥗 salad@0,90", "c": "⚡ Cache · 3 slots@50,50", "n": "🍜 noodles@100,50"},
+ "steps": [
+  {"t": "Full house", "s": "The cache holds three menus and every slot is taken.", "add": "c p-c b-c s-c", "note": {"p": "read 1 min ago", "b": "5 hits today", "s": "read 2 h ago"}, "m": {"Slots used": "3 / 3"}},
+  {"t": "Newcomer", "tag": "problem", "s": "Someone asks for noodles. To store it, one item has to go.", "go": "n>c: needs a slot", "hot": "c"},
+  {"t": "LRU", "tag": "idea", "s": "**Least recently used:** evict whatever hasn't been touched for the longest time. Salad hasn't been read in 2 hours, so it goes.", "hide": "s", "add": "n-c", "m": {"Evicted": "salad (LRU)"}},
+  {"t": "LFU", "tag": "idea", "s": "**Least frequently used** would count hits instead and keep popular items, even ones that haven't been read for a while.", "note": {"b": "kept: 5 hits"}},
+  {"t": "TTL", "tag": "result", "s": "Separately, every key can expire after a fixed time, so even unpopular-but-stale data leaves on its own.", "k": "LRU is the default almost everywhere (Redis supports LRU and LFU). Pick by access pattern, then measure the hit ratio."}
+ ]}
+```
+
 A cache has limited memory. When it is full and a new item arrives, something must go. The **eviction policy** decides what. A good policy keeps the items most likely to be requested again, which keeps the hit ratio high.
 
 ## The main policies

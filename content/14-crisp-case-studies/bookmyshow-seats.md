@@ -1,3 +1,15 @@
+```flow
+{"title": "Your jacket on two seats",
+ "metrics": ["Seats H7–H8"],
+ "nodes": {"you": "🙋 You@0,10", "other": "🙋 Someone else@0,90", "api": "🖥️ Booking API@45,50", "hold": "💺 Seat holds@100,50"},
+ "steps": [
+  {"t": "Hold", "s": "You pick H7–H8. They're held for you for a few minutes, like a jacket draped over the seats.", "go": ["you>api: H7, H8", "api>hold: hold 8 min"], "m": {"Seats H7–H8": "held"}},
+  {"t": "Someone else tries", "tag": "problem", "s": "Another user taps H8. The hold already exists, so they're told it's unavailable.", "go": ["other>api: H8", "api>hold: hold?", "hold>api!: taken"]},
+  {"t": "Pay in time", "s": "If you pay, the hold becomes a confirmed booking.", "go": "you>api: pay"},
+  {"t": "Or let it lapse", "tag": "result", "s": "If you don't, the hold expires and the seats go back on sale automatically.", "m": {"Seats H7–H8": "+free again"}, "k": "Temporary holds with expiry, and a unique constraint for the final booking."}
+ ]}
+```
+
 **In one line:** when you pick seats, they're **temporarily locked** for you for a few minutes with an atomic, all-or-nothing operation; the lock either turns into a booking when payment succeeds or expires automatically, so two people can never pay for the same seat.
 
 > [!REAL] Holding seats with your jacket

@@ -1,3 +1,17 @@
+```flow
+{"title": "Requirements for a chat app",
+ "metrics": ["Delivery time", "Messages lost"],
+ "nodes": {"a": "📱 Asha@0,50", "s": "💬 Chat service@50,50", "b": "📱 Bilal@100,50", "db": "🗄️ Message store@50,100"},
+ "steps": [
+  {"t": "Send a message", "tag": "idea", "s": "**Functional** requirements say *what* the system does. First one: Asha can send Bilal a message.", "go": ["a>s: Hi!", "s>b: Hi!"]},
+  {"t": "Delivery ticks", "s": "Another functional requirement: Asha sees when it was delivered and read.", "go": ["b>s: delivered", "s>a: ✓✓"]},
+  {"t": "Fast", "s": "**Non-functional** requirements say *how well*. Messages should arrive in well under a second.", "go": ["a>s: Lunch?", "s>b: Lunch?"], "m": {"Delivery time": "+< 200 ms"}},
+  {"t": "Never lost", "s": "Durability: the message is saved before Asha gets her single tick, so a crash can't lose it.", "go": ["a>s: Running late", "s>db: save", "db>s: stored", "s>a: ✓"], "m": {"Messages lost": "+0"}},
+  {"t": "Bilal offline", "tag": "problem", "s": "Bilal's phone is off. Availability and durability mean the message waits safely.", "down": "b", "go": ["s>b!: offline"], "note": {"db": "1 waiting"}},
+  {"t": "Delivered later", "tag": "result", "s": "When Bilal comes back online, the waiting message is delivered.", "up": "b", "go": ["db>s: pending", "s>b: Running late"], "k": "Functional = features. Non-functional = speed, scale, availability, durability, security. Ask about both before drawing anything."}
+ ]}
+```
+
 Every design starts by agreeing on what you are building. Requirements come in two kinds, and both shape the architecture, but the second kind usually shapes it more.
 
 ## Functional requirements: what the system does

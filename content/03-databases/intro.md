@@ -1,3 +1,16 @@
+```flow
+{"title": "One database, growing up",
+ "metrics": ["Lookup time", "Data size"],
+ "nodes": {"app": "🖥️ App@0,50", "db": "🗄️ Primary DB@40,50", "rep": "📖 Read replica@88,0", "s1": "🧩 Shard A–M@88,58", "s2": "🧩 Shard N–Z@88,100"},
+ "steps": [
+  {"t": "Store and find", "s": "The app saves rows and reads them back. A single database is enough for a long time.", "go": ["app>db: INSERT user", "app>db: SELECT user", "db>app: row"], "m": {"Lookup time": "5 ms", "Data size": "20 GB"}},
+  {"t": "Slow lookups", "tag": "problem", "s": "With millions of rows, searching by email scans the whole table.", "go": ["app>db: WHERE email=…"], "note": {"db": "!full scan"}, "m": {"Lookup time": "!2 s"}},
+  {"t": "Add an index", "tag": "fix", "s": "An index on email works like a book's index: jump straight to the row.", "go": ["app>db: WHERE email=…", "db>app: row"], "note": {"db": "+index on email"}, "m": {"Lookup time": "+3 ms"}},
+  {"t": "Too many reads", "tag": "fix", "s": "Reads outnumber writes 10 to 1. Copy the data to a read replica and send reads there.", "go": ["db>rep: replicate", "app>rep: SELECT"]},
+  {"t": "Too much data", "tag": "fix", "s": "When one machine can't hold it all, split the rows across shards, for example by the first letter of the username.", "go": [["app>s1: user 'asha'", "app>s2: user 'zoya'"]], "m": {"Data size": "4 TB"}, "k": "Index first, then replicas for reads, then shards for size. Each step adds complexity, so only take it when you need to."}
+ ]}
+```
+
 Almost every system design question is, underneath, a data question: where does the data live, how is it read and written, and what happens when there is too much of it? This lesson maps out the territory the rest of the chapter covers.
 
 ## What a database gives you

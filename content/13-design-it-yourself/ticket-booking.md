@@ -1,3 +1,15 @@
+```flow
+{"title": "Release day: thousands want seat F12",
+ "nodes": {"fans": "👥 Fans@0,50", "wr": "⏳ Waiting room@30,88", "api": "🖥️ Booking API@58,45", "hold": "💺 Seat holds@95,8", "db": "🗄️ Bookings DB@95,92"},
+ "steps": [
+  {"t": "Waiting room", "tag": "idea", "s": "Bookings open and traffic jumps 50×. A waiting room lets people in at a steady rate instead of crushing the system.", "go": [["fans>wr", "fans>wr", "fans>wr"], "wr>api: next 500"]},
+  {"t": "Hold a seat", "s": "Choosing F12 creates a hold that expires in 10 minutes: `SET seat:F12 user7 NX EX 600`.", "go": ["api>hold: hold F12 for user 7", "hold>api: ok"], "note": {"hold": "F12 held 10:00"}},
+  {"t": "Same seat, same second", "tag": "problem", "s": "Another fan taps F12 a moment later. The hold already exists, so the request fails cleanly.", "go": ["api>hold: hold F12 for user 9", "hold>api!: already held"]},
+  {"t": "Pay and confirm", "s": "After payment, the booking is written with a unique (show, seat) constraint as a final guard.", "go": ["api>db: INSERT booking F12", "db>api: confirmed"]},
+  {"t": "Unpaid holds expire", "tag": "result", "s": "If someone abandons checkout, the hold simply expires and F12 is free again.", "note": {"hold": "F12 released"}, "k": "Throttle entry, hold with a TTL, confirm with a unique constraint."}
+ ]}
+```
+
 ## The brief
 
 Design a **ticket booking system** for movies and live events (think BookMyShow or Ticketmaster):

@@ -1,3 +1,16 @@
+```flow
+{"title": "Five producer settings, one message",
+ "metrics": ["Durability", "Throughput"],
+ "nodes": {"p": "📤 Producer@0,50", "l": "👑 Leader replica@50,50", "f1": "📀 Follower 1@100,10", "f2": "📀 Follower 2@100,90"},
+ "steps": [
+  {"t": "acks=0", "tag": "problem", "s": "Fire and forget. Fastest, but if the leader didn't get it, nobody will ever know.", "go": "p>l: msg", "m": {"Durability": "!may lose", "Throughput": "highest"}},
+  {"t": "acks=1", "s": "The leader confirms once it has written the message. If it crashes before followers copy it, the message is lost.", "go": ["p>l: msg", "l>p: ack"], "m": {"Durability": "some risk"}},
+  {"t": "acks=all", "tag": "fix", "s": "The leader waits until all in-sync replicas have it. With `min.insync.replicas=2`, one broker can fail safely.", "go": ["p>l: msg", ["l>f1: copy", "l>f2: copy"], ["f1>l: ok", "f2>l: ok"], "l>p: ack"], "m": {"Durability": "+safe"}},
+  {"t": "Idempotence", "tag": "fix", "s": "If an ack is lost and the producer retries, sequence numbers let the broker drop the duplicate.", "go": ["p>l: msg #57 (retry)", "l>p: already have #57"]},
+  {"t": "Batch + compress", "tag": "result", "s": "`linger.ms` waits a few milliseconds to fill a batch; compression shrinks it. Far fewer, bigger requests.", "go": "p>l: batch of 500 (lz4)", "m": {"Throughput": "+×5"}, "k": "For important data: acks=all, idempotence on, sensible linger and compression."}
+ ]}
+```
+
 A Kafka producer has dozens of settings, but five of them decide most of its behaviour: how durable writes are, how duplicates and ordering are handled, and how throughput trades against latency.
 
 ## 1. `acks`: how many replicas must confirm

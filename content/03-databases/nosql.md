@@ -1,3 +1,15 @@
+```flow
+{"title": "Four NoSQL families, four jobs",
+ "nodes": {"app": "🖥️ App@50,50", "kv": "🔑 Key-value@0,0", "doc": "📄 Document@100,0", "col": "📊 Wide-column@0,100", "gr": "🕸️ Graph@100,100"},
+ "steps": [
+  {"t": "Key-value", "tag": "idea", "s": "Like a giant hash map: give a key, get a value. Perfect for sessions, carts and caches. (Redis, DynamoDB)", "go": ["app>kv: GET session:42", "kv>app: {user: 7}"]},
+  {"t": "Document", "s": "Each record is a JSON document, and products can have different fields. Good for catalogues and profiles. (MongoDB)", "go": ["app>doc: product + variants", "doc>app: {…}"]},
+  {"t": "Wide-column", "s": "Built for huge write volumes spread over many machines: sensor data, messages, activity logs. (Cassandra)", "go": [["app>col: 1M writes/s", "app>col: append"]]},
+  {"t": "Graph", "s": "Stores relationships as first-class data: 'friends of friends who like cricket' in one hop. (Neo4j)", "go": ["app>gr: mutual friends?", "gr>app: 12 people"]},
+  {"t": "How to choose", "tag": "result", "s": "Start from your access pattern: lookups by key, flexible documents, massive writes or relationships.", "k": "NoSQL gives up some of SQL's flexibility (joins, ad-hoc queries) for scale or a better fit to one access pattern."}
+ ]}
+```
+
 "NoSQL" is a loose label for databases that do not use the relational table model. They usually give up joins, rich transactions or a fixed schema in exchange for horizontal scalability, flexibility or speed on a specific access pattern. There are four main families, and each fits a different shape of data.
 
 ## 1. Key-value stores

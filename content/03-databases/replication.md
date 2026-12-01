@@ -1,3 +1,16 @@
+```flow
+{"title": "One write, three copies",
+ "metrics": ["Replica 2 lag"],
+ "nodes": {"app": "🖥️ App@0,50", "p": "🗄️ Primary@42,50", "r1": "📖 Replica 1@90,10", "r2": "📖 Replica 2@90,90"},
+ "steps": [
+  {"t": "Write to primary", "s": "All writes go to one primary database.", "go": ["app>p: UPDATE bio", "p>app: ok"]},
+  {"t": "Copy to replicas", "s": "The primary ships its change log to each replica, which replays it.", "go": [["p>r1: log", "p>r2: log"]], "m": {"Replica 2 lag": "50 ms"}},
+  {"t": "Spread the reads", "tag": "fix", "s": "Reads are sent to the replicas, so the primary is free for writes.", "go": [["app>r1: read", "app>r2: read"]]},
+  {"t": "Replication lag", "tag": "problem", "s": "Replica 2 is behind. A user who just changed their bio reads the old one. Fix: read your own writes from the primary.", "go": ["app>r2: my bio?", "r2>app!: old bio"], "note": {"r2": "!behind"}, "m": {"Replica 2 lag": "!800 ms"}},
+  {"t": "Primary fails", "tag": "result", "s": "If the primary dies, the most up-to-date replica is promoted and takes the writes.", "down": "p", "add": "app-r1", "go": ["app>r1: UPDATE", "r1>app: ok"], "note": {"r1": "+new primary"}, "k": "Async replication is fast but can lose the last few writes on failover; sync replication is safe but slower."}
+ ]}
+```
+
 Replication means keeping copies of the same data on several machines. It serves three purposes: **availability** (survive a machine dying), **read scaling** (spread reads across copies) and **latency** (put a copy near the users). The design questions are who accepts writes and how changes travel to the other copies.
 
 ## Leader-follower (primary-replica)

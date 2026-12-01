@@ -1,3 +1,16 @@
+```flow
+{"title": "Your 45-minute interview, minute by minute",
+ "metrics": ["Clock"],
+ "nodes": {"you": "🧑‍💻 You@0,50", "iv": "👩‍💼 Interviewer@100,50", "wb": "📋 Whiteboard@50,0", "notes": "📝 Numbers@50,100"},
+ "steps": [
+  {"t": "Clarify", "tag": "idea", "s": "Don't draw yet. Ask who the users are, what the key features are and how big it needs to be.", "go": ["you>iv: who uses it?", "iv>you: 10M daily users"], "m": {"Clock": "0–5 min"}},
+  {"t": "Estimate", "s": "Turn the answers into rough numbers: requests per second, storage, bandwidth. Round freely.", "go": "you>notes: ~1,200 req/s", "m": {"Clock": "5–10 min"}},
+  {"t": "Sketch", "s": "Draw the big boxes: clients, load balancer, services, database, cache. Walk one request through them.", "go": "you>wb: boxes + arrows", "m": {"Clock": "10–20 min"}},
+  {"t": "Deep dive", "tag": "problem", "s": "The interviewer pokes at a weak spot. This is where most of the marks are.", "go": ["iv>you: what if the DB dies?", "you>iv: replica + failover"], "hot": "iv", "m": {"Clock": "20–40 min"}},
+  {"t": "Wrap up", "tag": "result", "s": "Summarise the design, name its trade-offs and say what you'd do next with more time.", "go": "you>iv: trade-offs + next steps", "m": {"Clock": "40–45 min"}, "k": "Interviewers score how you **think out loud**, not whether you reach one 'right' design."}
+ ]}
+```
+
 A system design interview is a 45–60 minute conversation in which you and the interviewer build a large system together on a whiteboard. There is no single correct answer. What is being graded is **how you think**: how you clarify a vague problem, how you break it down, which trade-offs you notice and how clearly you explain them.
 
 ## Why companies run this round

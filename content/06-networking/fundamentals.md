@@ -1,3 +1,16 @@
+```flow
+{"title": "What happens after you press Enter",
+ "metrics": ["Time so far"],
+ "nodes": {"b": "💻 Browser@0,50", "dns": "📖 DNS resolver@40,5", "srv": "🖥️ Web server@100,50"},
+ "steps": [
+  {"t": "DNS", "s": "The browser asks a resolver for the server's IP address.", "go": ["b>dns: swiggy.com?", "dns>b: 203.0.113.10"], "m": {"Time so far": "20 ms"}},
+  {"t": "TCP handshake", "s": "SYN, SYN-ACK, ACK: one round trip to open a reliable connection.", "go": ["b>srv: SYN", "srv>b: SYN-ACK", "b>srv: ACK"], "m": {"Time so far": "40 ms"}},
+  {"t": "TLS handshake", "s": "The server proves who it is with a certificate and both sides agree on keys. TLS 1.3 needs one round trip.", "go": ["b>srv: ClientHello", "srv>b: certificate + key"], "m": {"Time so far": "60 ms"}},
+  {"t": "HTTP request", "s": "Now the actual request travels over the encrypted connection.", "go": ["b>srv: GET /", "srv>b: 200 OK + HTML"], "m": {"Time so far": "110 ms"}},
+  {"t": "Load the rest", "tag": "result", "s": "The HTML lists CSS, JS and images. HTTP/2 fetches them in parallel over the same connection.", "go": [["b>srv: app.css", "b>srv: app.js", "b>srv: hero.jpg"]], "m": {"Time so far": "+~400 ms"}, "k": "Every round trip costs time. That's why connection reuse, HTTP/2, TLS 1.3 and CDNs matter."}
+ ]}
+```
+
 When a user opens a web page, a lot happens before your code runs: name lookups, connection setup, encryption, routing across many networks. Knowing this path lets you reason about latency, choose protocols, and explain where things can fail.
 
 ## The layers, practically

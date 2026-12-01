@@ -1,3 +1,15 @@
+```flow
+{"title": "Why the second visit is fast",
+ "metrics": ["Response time", "Database queries"],
+ "nodes": {"u": "📱 Shopper@0,50", "app": "🖥️ App@33,50", "c": "⚡ Cache (RAM)@78,10", "db": "🗄️ Database@78,90"},
+ "steps": [
+  {"t": "Cache miss", "s": "The first request for product 42 finds nothing in the cache, so the app asks the database.", "go": ["u>app: product 42", "app>c: get p:42", "c>app: miss", "app>db: SELECT", "db>app: row"], "m": {"Response time": "!45 ms", "Database queries": "1"}},
+  {"t": "Fill the cache", "s": "The app stores the answer in the cache with a time-to-live (TTL) of 10 minutes.", "go": "app>c: SET p:42 TTL 10m"},
+  {"t": "Cache hit", "tag": "result", "s": "The next shopper gets the product straight from memory. The database isn't touched.", "go": ["u>app: product 42", "app>c: get p:42", "c>app: hit", "app>u: page"], "m": {"Response time": "+2 ms", "Database queries": "+1 (unchanged)"}},
+  {"t": "Stale data", "tag": "problem", "s": "If the price changes in the database, the cache keeps serving the old one until the TTL runs out or you delete the key.", "note": {"c": "!old price"}, "k": "A cache trades freshness for speed. Always decide how stale each kind of data is allowed to be."}
+ ]}
+```
+
 A cache is a small, fast store that keeps copies of data that is expensive to fetch or compute, so the next request can be served quickly. Caching is the single most effective performance tool in system design, and it appears at every layer between the user's screen and the disk.
 
 ## Why caching works

@@ -1,3 +1,16 @@
+```flow
+{"title": "The price changed. Now what?",
+ "metrics": ["Database price", "Cached price"],
+ "nodes": {"adm": "🧑‍💼 Seller@0,10", "u": "📱 Shopper@0,90", "app": "🖥️ App@40,50", "c": "⚡ Cache@85,10", "db": "🗄️ Database@85,90"},
+ "steps": [
+  {"t": "Cached price", "s": "The phone costs ₹999 and that answer is sitting in the cache.", "go": ["u>app: price?", "app>c: get", "c>app: ₹999"], "m": {"Database price": "₹999", "Cached price": "₹999"}},
+  {"t": "Seller updates", "s": "The seller drops the price to ₹799. The database is updated.", "go": ["adm>app: set ₹799", "app>db: UPDATE"], "m": {"Database price": "₹799"}},
+  {"t": "Stale!", "tag": "problem", "s": "Shoppers still see ₹999 because the cache doesn't know anything changed.", "go": ["u>app: price?", "app>c: get", "c>app!: ₹999 (stale)"], "m": {"Cached price": "!₹999"}},
+  {"t": "Delete on write", "tag": "fix", "s": "After updating the database, the app deletes the cached key. Deleting is safer than overwriting when writes race.", "go": "app>c: DEL price:42", "m": {"Cached price": "—"}},
+  {"t": "Fresh again", "tag": "result", "s": "The next read misses, loads ₹799 from the database and refills the cache.", "go": ["app>c: get", "c>app: miss", "app>db: read", "db>app: ₹799", "app>c: set"], "m": {"Cached price": "+₹799"}, "k": "Delete on write, plus a TTL as a safety net for anything you forgot."}
+ ]}
+```
+
 Cache invalidation means removing or updating cached data when the source changes, so users do not see stale values for longer than you can tolerate. It is famously one of the hard problems in computer science because it combines timing, distributed state and race conditions.
 
 ## The core tension

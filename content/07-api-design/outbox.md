@@ -1,3 +1,15 @@
+```flow
+{"title": "Save the order and publish the event, safely",
+ "nodes": {"svc": "🖥️ Order service@0,50", "db": "🗄️ orders + outbox@35,50", "relay": "🔁 Relay@68,8", "k": "📨 Kafka@100,50", "ship": "📦 Shipping@100,100"},
+ "steps": [
+  {"t": "Dual write", "tag": "problem", "s": "The service saves the order, then publishes an event. If it crashes in between, shipping never hears about the order.", "go": ["svc>db: INSERT order", "svc>k!: crashed before publish"]},
+  {"t": "One transaction", "tag": "fix", "s": "Instead, write the order **and** an outbox row in the same database transaction. Both happen or neither does.", "cut": "svc-k", "go": "svc>db: order + outbox row"},
+  {"t": "Relay reads", "s": "A separate relay picks up new outbox rows (by polling, or by tailing the database log).", "go": "db>relay: new rows"},
+  {"t": "Publish", "s": "The relay publishes each event and marks the row as sent.", "go": ["relay>k: order.created", "relay>db: mark sent"]},
+  {"t": "Duplicates are OK", "tag": "result", "s": "If the relay crashes after publishing but before marking, the event goes out twice. Consumers ignore event IDs they've already seen.", "go": ["k>ship: order.created", "k>ship: order.created (again)"], "note": {"ship": "+dedupe by event id"}, "k": "The outbox turns 'database + broker' into one atomic write plus at-least-once delivery."}
+ ]}
+```
+
 A service often has to do two things at once: **update its database** and **publish an event** so others can react. Doing both reliably is surprisingly hard. The transactional outbox pattern solves it.
 
 ## The dual-write problem

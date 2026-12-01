@@ -1,3 +1,16 @@
+```flow
+{"title": "Adding a server without a reshuffle",
+ "metrics": ["Keys that move"],
+ "nodes": {"a": "🖥️ Server A@50,0", "b": "🖥️ Server B@100,50", "c": "🖥️ Server C@50,100", "d": "🖥️ Server D@0,50", "k1": "🔑 cat@88,8", "k2": "🔑 dog@88,92", "k3": "🔑 fox@12,92"},
+ "steps": [
+  {"t": "The modulo trap", "tag": "problem", "s": "With `hash(key) % 3`, going from 3 to 4 servers changes the answer for about 75% of keys. A cache would suddenly miss almost everything.", "add": "a b c", "m": {"Keys that move": "!~75%"}},
+  {"t": "Put servers on a ring", "tag": "idea", "s": "Hash each server onto a circle of positions. Think of a clock face with servers at some of the hours.", "add": "a-b b-c c-a"},
+  {"t": "Keys go clockwise", "s": "Hash each key onto the same ring and walk clockwise to the first server. cat → B, dog → C, fox → A.", "go": [["k1>b: clockwise", "k2>c: clockwise", "k3>a: clockwise"]]},
+  {"t": "Add Server D", "tag": "fix", "s": "D lands between C and A. Only the keys in that arc, here just fox, move to D. Everything else stays put.", "add": "d c-d d-a", "cut": "c-a", "go": "k3>d: now D", "m": {"Keys that move": "+~25%"}},
+  {"t": "Virtual nodes", "tag": "result", "s": "Real systems place each server at many points on the ring so the load evens out. DynamoDB and Cassandra work this way.", "k": "Adding or removing one of N servers moves only about 1/N of the keys."}
+ ]}
+```
+
 When you spread keys across N servers, the obvious formula is `server = hash(key) mod N`. It works perfectly, until N changes. Consistent hashing is the technique that lets you add or remove servers while moving only a small fraction of the keys.
 
 ## The problem with modulo

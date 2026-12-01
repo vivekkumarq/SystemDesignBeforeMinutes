@@ -1,3 +1,15 @@
+```flow
+{"title": "The checks one API call passes through",
+ "nodes": {"u": "📱 Client@0,50", "idp": "🔐 Identity provider@33,0", "gw": "🚪 API gateway@33,62", "svc": "🖥️ Orders service@70,62", "db": "🗄️ Database@100,62"},
+ "steps": [
+  {"t": "Log in", "s": "**Authentication**: the user proves who they are (password plus OTP) and receives a signed, short-lived token.", "go": ["u>idp: password + OTP", "idp>u: JWT (15 min)"]},
+  {"t": "Call with a token", "s": "Every request carries the token. The gateway checks its signature and expiry without a database call.", "go": "u>gw: GET /orders + token", "note": {"gw": "+token valid"}},
+  {"t": "Rate limit", "s": "The gateway also counts requests per user and blocks floods.", "note": {"gw": "42 / 100 per min"}},
+  {"t": "Authorisation", "s": "**Authorisation**: the service only returns orders that belong to user 7.", "go": ["gw>svc: user 7", "svc>db: WHERE user_id = 7", "db>svc: rows", "svc>u: your orders"]},
+  {"t": "Someone else's order", "tag": "result", "s": "Asking for order 999, which belongs to another user, is refused, even with a valid token.", "go": ["u>gw: GET /orders/999", "gw>svc", "svc>u!: 403 not yours"], "k": "AuthN = who you are. AuthZ = what you may touch. Check both, on every request, server-side."}
+ ]}
+```
+
 An API is a door into your system. Securing it means answering three questions on every request: **who is calling** (authentication), **what may they do** (authorisation), and **how much may they do** (rate limiting), while protecting data in transit and validating everything that comes in.
 
 ## Authentication: who are you?

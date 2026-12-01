@@ -1,3 +1,16 @@
+```flow
+{"title": "Edit a file at work, see it at home",
+ "metrics": ["Bytes uploaded"],
+ "nodes": {"w": "💻 Office laptop@0,10", "h": "💻 Home laptop@0,90", "sync": "🔁 Sync service@40,50", "blk": "🧱 Block store@85,8", "meta": "🗄️ File metadata@85,92"},
+ "steps": [
+  {"t": "Split into blocks", "tag": "idea", "s": "The client cuts the 1 GB file into 4 MB blocks and hashes each one.", "add": "w", "note": {"w": "256 blocks"}},
+  {"t": "Upload what's new", "s": "Only 2 blocks changed since the last version, so only 8 MB is uploaded.", "go": ["w>sync: block hashes", "sync>w: need #17, #90", "w>blk: 2 blocks"], "m": {"Bytes uploaded": "+8 MB"}},
+  {"t": "New version", "s": "The metadata records version 12 as a list of block hashes.", "go": "sync>meta: v12 = [h1 … h256]"},
+  {"t": "Notify other devices", "s": "The home laptop holds an open connection and is told about version 12.", "go": "sync>h: file changed → v12"},
+  {"t": "Download the difference", "tag": "result", "s": "It downloads only the two changed blocks. If both laptops edited offline, a 'conflicted copy' is kept instead of losing either edit.", "go": ["h>blk: get #17, #90", "blk>h: 8 MB"], "k": "Block-level dedupe and delta sync, versioned metadata, and push notifications to devices."}
+ ]}
+```
+
 ## The brief
 
 Design a **cloud file storage and sync** service like Dropbox or Google Drive:

@@ -1,3 +1,16 @@
+```flow
+{"title": "Meet the vocabulary on one request",
+ "metrics": ["Latency", "Throughput", "Availability"],
+ "nodes": {"u": "📱 User@0,50", "lb": "⚖️ Load balancer@33,50", "s1": "🖥️ Server 1@66,12", "s2": "🖥️ Server 2@66,88", "db": "🗄️ Database@100,50"},
+ "steps": [
+  {"t": "Latency", "s": "**Latency** is how long one request takes, door to door. Here: phone → balancer → server → database and back.", "go": ["u>lb: GET /feed", "lb>s1", "s1>db: query", "db>s1: rows", "s1>u: 200 OK"], "m": {"Latency": "120 ms"}},
+  {"t": "Throughput", "s": "**Throughput** is how many requests the system finishes per second. Latency is one car's trip; throughput is cars per hour on the road.", "go": [["u>lb: req", "u>lb: req"], ["lb>s1", "lb>s1"]], "m": {"Throughput": "2,000 req/s"}, "note": {"s1": "!busy"}},
+  {"t": "Scalability", "tag": "fix", "s": "**Scalability** is handling more load by adding resources. Add Server 2 and throughput roughly doubles.", "add": "s2 s2-db", "go": [["lb>s1", "lb>s2"]], "m": {"Throughput": "+4,000 req/s"}},
+  {"t": "Fault tolerance", "tag": "problem", "s": "Server 1 crashes. A **fault-tolerant** system keeps working: the balancer sends everyone to Server 2.", "down": "s1", "go": ["u>lb", "lb>s2", "s2>db"], "m": {"Availability": "+99.99%"}},
+  {"t": "Availability", "tag": "result", "s": "**Availability** is the share of time the system answers. 99.99% means under an hour of downtime a year.", "k": "Latency, throughput and availability are the three numbers almost every design question is really about.", "up": "s1", "go": [["lb>s1", "lb>s2"]]}
+ ]}
+```
+
 System design has its own vocabulary. You will use these words in every interview, so it pays to know them precisely. Each term below has a plain definition, a concrete example and the trap people fall into.
 
 ## Performance

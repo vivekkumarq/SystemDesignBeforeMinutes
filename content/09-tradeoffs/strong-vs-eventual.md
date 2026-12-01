@@ -1,3 +1,15 @@
+```flow
+{"title": "Will your friend see your comment?",
+ "metrics": ["Read latency"],
+ "nodes": {"u": "📱 You@0,50", "l": "🗄️ Leader@50,8", "r": "📖 Follower@50,92", "f": "📱 Friend@100,50"},
+ "steps": [
+  {"t": "You comment", "s": "Your comment is written to the leader.", "go": ["u>l: 'Congrats!'", "l>u: saved"]},
+  {"t": "Strong read", "tag": "idea", "s": "**Strong consistency:** your friend's read goes to the leader (or a quorum), so they're guaranteed to see it.", "go": ["f>l: comments?", "l>f: includes yours"], "m": {"Read latency": "40 ms"}},
+  {"t": "Eventual read", "tag": "problem", "s": "**Eventual consistency:** the read goes to a nearby follower that hasn't caught up yet.", "go": ["f>r: comments?", "r>f!: not there yet"], "m": {"Read latency": "+8 ms"}},
+  {"t": "Caught up", "tag": "result", "s": "Milliseconds later the follower syncs and the comment appears.", "go": ["l>r: replicate", "f>r: comments?", "r>f: includes yours"], "k": "Strong = always latest, slower and less available. Eventual = fast and available, briefly stale. Bank balance: strong. Like counts: eventual."}
+ ]}
+```
+
 **The short version:** strong consistency means every read sees the latest write, at the cost of latency and availability. Eventual consistency means replicas converge over time, which gives speed and availability at the cost of temporarily stale reads.
 
 ## Side by side

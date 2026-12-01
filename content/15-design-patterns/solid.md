@@ -1,3 +1,15 @@
+```flow
+{"title": "SOLID on a payments module",
+ "nodes": {"os": "🧾 OrderService@0,50", "pg": "🔌 PaymentGateway (interface)@50,50", "rz": "🏦 CardGateway@100,8", "up": "📲 UpiGateway@100,92", "nt": "✉️ Notifier@50,100"},
+ "steps": [
+  {"t": "S · one job", "tag": "idea", "s": "**Single responsibility:** OrderService handles orders. Emails live in Notifier, so an email change can't break ordering.", "go": "os>nt: order placed"},
+  {"t": "D · depend on the interface", "tag": "idea", "s": "**Dependency inversion:** OrderService talks to the PaymentGateway interface, never to a concrete class.", "go": ["os>pg: charge(₹450)", "pg>rz: card"]},
+  {"t": "O · extend, don't edit", "tag": "idea", "s": "**Open/closed:** adding UPI is a new class implementing the interface. OrderService isn't touched.", "add": "up pg-up", "go": ["os>pg: charge(₹450)", "pg>up: UPI"]},
+  {"t": "L · true substitutes", "tag": "idea", "s": "**Liskov substitution:** every gateway must behave as the interface promises. One that throws 'not supported' on refund breaks callers.", "note": {"up": "+refund() works too"}},
+  {"t": "I · small interfaces", "tag": "result", "s": "**Interface segregation:** clients that only refund shouldn't depend on a 30-method interface. Split it.", "note": {"pg": "charge() · refund()"}, "k": "SOLID keeps change local: new features become new classes, not edits all over old ones."}
+ ]}
+```
+
 SOLID is five principles for object-oriented code that is easy to change. Each one guards against a specific kind of pain. Below, each comes with a violation, the fix and how to spot it.
 
 ## S: Single Responsibility Principle

@@ -1,3 +1,15 @@
+```flow
+{"title": "Why 'save the whole document' loses work",
+ "nodes": {"a": "👩 Alice@0,10", "b": "🧑 Bob@0,90", "srv": "🖥️ Server@45,50", "db": "🗄️ Documents@100,50"},
+ "steps": [
+  {"t": "Both save", "tag": "problem", "s": "**Flaw 1:** Alice edits paragraph 1, Bob edits paragraph 5, and each client sends the full document every 2 seconds.", "go": [["a>srv: whole doc (para 1 changed)", "b>srv: whole doc (para 5 changed)"]]},
+  {"t": "Last write wins", "tag": "problem", "s": "Bob's save lands second and overwrites everything, including Alice's paragraph 1.", "go": ["srv>db: overwrite"], "note": {"db": "!Alice's edit gone"}},
+  {"t": "Clocks and polling", "tag": "problem", "s": "**Flaws 2–3:** the 'winner' is picked by the client's clock, and polling every 5 seconds replaces whatever you typed meanwhile.", "go": "srv>a!: replaced your text"},
+  {"t": "Send operations", "tag": "fix", "s": "Send small operations ('insert 'x' at 42') over a WebSocket. The server orders them and transforms concurrent ones.", "go": [["a>srv: insert @12", "b>srv: delete @340"]], "note": {"srv": "+orders + transforms"}},
+  {"t": "Everyone converges", "tag": "result", "s": "Each client receives the others' operations and applies them, so both edits survive. Versions come from the server, not from client clocks.", "go": [["srv>a: Bob's op", "srv>b: Alice's op"], "srv>db: op log + snapshot"], "k": "Operations, not documents; server ordering, not client clocks; push, not polling."}
+ ]}
+```
+
 A team proposes this design for a real-time collaborative editor. Up to **50 people** may edit a document at once. Find the problems before opening the review.
 
 > [!REAL] Emailing the whole Word file back and forth

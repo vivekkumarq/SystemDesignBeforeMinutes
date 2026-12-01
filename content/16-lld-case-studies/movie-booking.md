@@ -1,3 +1,14 @@
+```flow
+{"title": "Two users tap seat H8",
+ "nodes": {"u1": "🙋 User A@0,10", "u2": "🙋 User B@0,90", "svc": "🎟️ BookingService@40,50", "show": "🎬 Show · 7 pm@85,8", "pay": "💳 Payment@85,92"},
+ "steps": [
+  {"t": "Browse", "s": "City → cinema → screen → show. The show has a seat map with each seat's status.", "go": ["u1>svc: shows near me", "svc>show: seat map"]},
+  {"t": "Lock seats", "tag": "idea", "s": "User A selects H8. The service locks it for 8 minutes with an atomic compare-and-set.", "go": ["u1>svc: lock H8", "svc>show: AVAILABLE → LOCKED"]},
+  {"t": "Second tap", "tag": "problem", "s": "User B taps H8 a moment later; the compare-and-set fails.", "go": ["u2>svc: lock H8", "svc>u2!: just taken"]},
+  {"t": "Pay and book", "tag": "result", "s": "A pays; the seat becomes BOOKED. Had A walked away, the lock would expire and H8 would be available again.", "go": ["u1>pay: ₹250", "pay>svc: paid", "svc>show: LOCKED → BOOKED"], "k": "Cinema → Screen → Show → Seat, with a lock-then-book flow and expiring locks."}
+ ]}
+```
+
 
 > [!REAL] Booking on BookMyShow
 > Cities have cinemas, cinemas have screens, screens have shows, shows have seats. The hard part is two people tapping the same seat at once.

@@ -1,3 +1,16 @@
+```flow
+{"title": "An order's journey and its bill",
+ "metrics": ["Bill"],
+ "nodes": {"pl": "📝 Placed@0,50", "ac": "✅ Accepted@25,8", "pr": "🍳 Preparing@50,50", "pu": "🛵 Picked up@75,8", "dl": "🏠 Delivered@100,50", "price": "🧮 Price rules@50,100"},
+ "steps": [
+  {"t": "Price it", "tag": "idea", "s": "Pricing is a chain of rules: items, then delivery fee, then offer, then tax. Each rule is a small class.", "go": "pl>price: items ₹400", "m": {"Bill": "₹400 → +₹30 → −₹50 → ₹399"}},
+  {"t": "Accepted", "s": "Each step is a state; only valid transitions are allowed.", "go": "pl>ac: restaurant accepts"},
+  {"t": "Preparing", "go": "ac>pr: cooking", "s": "The restaurant marks it as being prepared."},
+  {"t": "Picked up", "go": "pr>pu: rider collects", "s": "The rider collects it; the customer now sees live tracking."},
+  {"t": "Delivered", "tag": "result", "s": "Delivered is final. 'Delivered → Preparing' would be rejected.", "go": "pu>dl: handed over", "k": "State machine for the lifecycle, a chain of pricing rules for the bill."}
+ ]}
+```
+
 
 > [!REAL] One Swiggy order's journey
 > Placed → accepted by the restaurant → being prepared → picked up → delivered. Each step is a state, and pricing rules (delivery fee, offers, taxes) chain together.

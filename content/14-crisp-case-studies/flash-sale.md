@@ -1,3 +1,16 @@
+```flow
+{"title": "10,000 phones, 2 million shoppers",
+ "metrics": ["Stock left"],
+ "nodes": {"fans": "👥 Shoppers@0,50", "wr": "⏳ Waiting room@30,100", "cdn": "🌍 Cached product page@30,0", "stock": "⚡ Stock counter@65,50", "q": "📨 Order queue@100,0", "ord": "🧾 Order workers@100,100"},
+ "steps": [
+  {"t": "Static page from CDN", "s": "The product page is cached at the edge, so millions of refreshes never touch your servers.", "go": [["fans>cdn: refresh", "fans>cdn: refresh"]], "m": {"Stock left": "10,000"}},
+  {"t": "Waiting room", "tag": "idea", "s": "At 12:00, buyers are let in at a rate the backend can handle.", "go": [["fans>wr", "fans>wr"], "wr>stock: next 2,000"]},
+  {"t": "Atomic decrement", "s": "Each buy decrements an in-memory counter atomically. When it hits zero, everyone else is told 'sold out' instantly.", "go": [["wr>stock: buy", "wr>stock: buy"]], "m": {"Stock left": "9,998"}},
+  {"t": "Queue the orders", "s": "Winning buyers get a reservation; order creation and payment happen through a queue at a steady pace.", "go": ["stock>q: reservation", "q>ord: create order"]},
+  {"t": "Sold out", "tag": "result", "s": "The counter reaches zero and the waiting room closes. The database only ever sees 10,000 orders.", "go": "wr>fans!: sold out", "m": {"Stock left": "+0"}, "k": "Cache the page, throttle entry, decide in memory, write to the database in an orderly queue."}
+ ]}
+```
+
 **In one line:** most traffic is absorbed before it reaches the core: pages are cached at the edge, users pass through a virtual waiting room, stock is decremented atomically in memory, and orders are processed asynchronously from a queue, so the database only ever sees a controlled trickle.
 
 > [!REAL] Crowd control at a stadium gate

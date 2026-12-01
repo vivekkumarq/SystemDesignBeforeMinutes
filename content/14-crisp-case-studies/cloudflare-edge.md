@@ -1,3 +1,14 @@
+```flow
+{"title": "One address, hundreds of locations",
+ "nodes": {"u1": "📱 User in Pune@0,10", "u2": "📱 User in Berlin@0,90", "e1": "🌍 Mumbai location@45,10", "e2": "🌍 Frankfurt location@45,90", "o": "🏛️ Your origin@100,50"},
+ "steps": [
+  {"t": "Anycast", "tag": "idea", "s": "Every location announces the same IP address. Internet routing sends each user to the nearest one.", "go": [["u1>e1: 198.51.100.7", "u2>e2: 198.51.100.7"]]},
+  {"t": "Answer at the edge", "s": "Cached content, firewall checks and small edge functions run right there.", "go": [["e1>u1: cached", "e2>u2: cached"]]},
+  {"t": "Go to origin only on a miss", "s": "Only uncached requests travel to your server.", "go": ["e2>o: miss", "o>e2: page"]},
+  {"t": "A location fails", "tag": "result", "s": "If Mumbai goes down, it stops announcing the address and Pune's traffic flows to the next nearest location automatically.", "down": "e1", "add": "u1-e2", "go": "u1>e2: rerouted", "k": "Anycast gives proximity and failover with no DNS changes."}
+ ]}
+```
+
 **In one line:** the same IP addresses are announced from hundreds of data centres worldwide (anycast), so internet routing delivers every user to a nearby one; each location runs the full stack (caching, security, compute) and can serve or protect your site without reaching your origin.
 
 > [!REAL] One emergency number, hundreds of control rooms

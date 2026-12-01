@@ -1,3 +1,15 @@
+```flow
+{"title": "Five ways a cache and database cooperate",
+ "nodes": {"app": "🖥️ App@0,50", "c": "⚡ Cache@50,10", "db": "🗄️ Database@100,60"},
+ "steps": [
+  {"t": "Cache-aside", "tag": "idea", "s": "The app checks the cache; on a miss it reads the database and fills the cache itself. The most common pattern.", "go": ["app>c: get", "c>app: miss", "app>db: read", "db>app: row", "app>c: set"]},
+  {"t": "Read-through", "s": "The app only talks to the cache; on a miss the cache loads from the database itself.", "go": ["app>c: get", "c>db: load", "db>c: row", "c>app: value"]},
+  {"t": "Write-through", "s": "Writes go to the cache, which writes to the database before saying ok. Always fresh, but writes are slower.", "go": ["app>c: write", "c>db: write", "db>c: ok", "c>app: ok"]},
+  {"t": "Write-back", "tag": "problem", "s": "The cache says ok at once and flushes to the database later in batches. Very fast, but a cache crash loses those writes.", "go": ["app>c: write", "c>app: ok", "c>db: batch later"], "note": {"c": "!unsaved writes"}},
+  {"t": "Write-around", "tag": "result", "s": "Writes go straight to the database and skip the cache. Good for data that's rarely read back soon, such as logs.", "go": ["app>db: write", "db>app: ok"], "k": "Most systems: cache-aside for reads + delete the cache key on write."}
+ ]}
+```
+
 A caching strategy answers two questions: **on a read, who loads the cache?** and **on a write, how do the cache and database stay in step?** There are five standard patterns. Most systems use cache-aside for reads, with one of the write patterns chosen per data type.
 
 ## Read strategies

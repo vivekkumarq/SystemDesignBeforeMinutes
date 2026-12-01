@@ -1,3 +1,16 @@
+```flow
+{"title": "What one number tells you about your cache",
+ "metrics": ["Hit ratio", "Average latency", "DB queries/s"],
+ "nodes": {"app": "🖥️ App@0,50", "c": "⚡ Cache (1 ms)@50,10", "db": "🗄️ Database (40 ms)@100,60"},
+ "steps": [
+  {"t": "Hits", "s": "9 out of 10 requests are answered from memory.", "go": ["app>c: get", "c>app: hit"], "m": {"Hit ratio": "+90%", "Average latency": "4.9 ms", "DB queries/s": "1,000"}},
+  {"t": "Misses", "s": "The other 1 in 10 goes to the database. Average = 0.9 × 1 ms + 0.1 × 40 ms ≈ 4.9 ms.", "go": ["app>c: get", "c>app: miss", "app>db: query", "db>app: row"]},
+  {"t": "Hit ratio drops", "tag": "problem", "s": "After a release, the hit ratio falls to 70%. Latency more than doubles and the database load triples.", "go": ["app>db: query", "app>db: query"], "m": {"Hit ratio": "!70%", "Average latency": "!12.7 ms", "DB queries/s": "!3,000"}},
+  {"t": "Find the cause", "s": "Check evictions (memory too small?), TTLs (too short?) and keys (a new parameter making every key unique?).", "note": {"c": "!evictions ↑"}},
+  {"t": "Fixed", "tag": "result", "s": "More memory and cleaner keys bring the hit ratio to 95%.", "go": ["app>c: get", "c>app: hit"], "m": {"Hit ratio": "+95%", "Average latency": "+3 ms", "DB queries/s": "+500"}, "k": "Watch hit ratio, evictions, memory and p99 latency. A small hit-ratio drop is a big database-load jump."}
+ ]}
+```
+
 A cache you do not measure is a cache you cannot trust. These are the numbers to watch, what they tell you, and the tuning levers that move them.
 
 ## The core metrics

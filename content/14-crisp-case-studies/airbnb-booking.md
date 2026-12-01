@@ -1,3 +1,14 @@
+```flow
+{"title": "Browse loosely, book strictly",
+ "nodes": {"g1": "🧳 Guest A@0,10", "g2": "🧳 Guest B@0,90", "srch": "🔍 Search index@45,10", "book": "📒 Booking service@45,90", "db": "🗄️ Availability DB@100,50"},
+ "steps": [
+  {"t": "Search", "s": "Search reads a fast index that may be a few seconds behind. That's fine for browsing.", "go": ["g1>srch: Goa, 3–5 May", "srch>g1: 120 stays"]},
+  {"t": "Book", "tag": "idea", "s": "Booking checks the real availability table inside a transaction.", "go": ["g1>book: book stay 88", "book>db: lock 88 for 3–5 May"]},
+  {"t": "Same dates", "tag": "problem", "s": "Guest B tries the same stay for overlapping dates a moment later.", "go": ["g2>book: book stay 88", "book>db: lock 88 for 4–6 May", "db>book!: dates taken"]},
+  {"t": "Index catches up", "tag": "result", "s": "The booking event updates the search index, so the stay stops appearing for those dates.", "go": "db>srch: stay 88 booked", "k": "Eventually consistent reads for search; strongly consistent writes for bookings."}
+ ]}
+```
+
 **In one line:** search runs on a fast, eventually consistent index that may be slightly out of date, but the booking itself goes through a strongly consistent availability check that atomically claims the dates. The database, not the search index, makes a double booking impossible.
 
 > [!REAL] Browsing a hotel catalogue vs booking at the desk

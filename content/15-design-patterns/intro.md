@@ -1,3 +1,14 @@
+```flow
+{"title": "Three pattern families in one food app",
+ "nodes": {"app": "📱 Food app@50,50", "cr": "🏗️ Creational@0,8", "st": "🧱 Structural@0,92", "be": "🎭 Behavioural@100,50"},
+ "steps": [
+  {"t": "Creational", "tag": "idea", "s": "**How objects get built.** A factory hands the checkout the right payment object (card, UPI, cash) without the checkout knowing the class.", "go": "cr>app: new UpiPayment()"},
+  {"t": "Structural", "tag": "idea", "s": "**How pieces fit together.** An adapter makes an old SMS vendor's API look like the interface the app expects.", "go": "st>app: SmsSender ← adapter"},
+  {"t": "Behavioural", "tag": "idea", "s": "**How objects talk.** When an order ships, an observer setup notifies email, SMS and analytics without the order code knowing them.", "go": "app>be: order shipped → notify all"},
+  {"t": "Why bother", "tag": "result", "s": "Patterns are shared names for proven shapes. Saying 'use a strategy here' explains a design in three words.", "k": "Creational = building, structural = connecting, behavioural = communicating."}
+ ]}
+```
+
 A design pattern is a named, reusable solution to a problem that keeps coming up in object-oriented design. Patterns are not libraries you install. They are shapes of code that experienced developers recognise, and the names let a team say "use a strategy here" instead of explaining the structure from scratch.
 
 ## Why they matter in interviews

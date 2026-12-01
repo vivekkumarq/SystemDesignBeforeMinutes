@@ -1,3 +1,15 @@
+```flow
+{"title": "Inside a Kafka topic",
+ "nodes": {"p": "📤 Producer@0,50", "b0": "🗃️ Partition 0@45,0", "b1": "🗃️ Partition 1@45,50", "b2": "🗃️ Partition 2@45,100", "c1": "📥 Consumer A@100,20", "c2": "📥 Consumer B@100,80"},
+ "steps": [
+  {"t": "Keyed writes", "tag": "idea", "s": "A topic is split into partitions. Messages with the same key (here `order-7`) always go to the same partition, so their order is kept.", "go": ["p>b1: order-7 placed", "p>b1: order-7 paid"]},
+  {"t": "Spread by key", "s": "Different keys hash to different partitions, spreading the load.", "go": [["p>b0: order-3", "p>b2: order-12"]]},
+  {"t": "Consumer group", "s": "Consumers in one group split the partitions between them: A reads 0 and 1, B reads 2.", "go": [["b0>c1", "b1>c1", "b2>c2"]]},
+  {"t": "It's a log", "tag": "idea", "s": "Reading doesn't delete anything. Each consumer just remembers its position (offset), and messages stay for the retention period, often 7 days.", "note": {"b1": "offsets 0…1,042"}},
+  {"t": "Replay", "tag": "result", "s": "A new analytics service can start from offset 0 and reprocess a week of history.", "go": [["b0>c2: from offset 0", "b1>c2: from offset 0"]], "k": "Partitions give scale, keys give ordering, offsets give replay, replicas give durability."}
+ ]}
+```
+
 Apache Kafka is a distributed, durable, append-only **log**. Producers append events; consumers read them at their own pace and can re-read history. It handles millions of messages per second and is the backbone of event-driven architectures, data pipelines and stream processing.
 
 ## Core concepts

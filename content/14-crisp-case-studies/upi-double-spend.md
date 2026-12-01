@@ -1,3 +1,16 @@
+```flow
+{"title": "The same payment can't be processed twice",
+ "metrics": ["Payer debited"],
+ "nodes": {"app": "📱 Payment app@0,50", "sw": "🔀 UPI switch@38,50", "pb": "🏦 Payer's bank@80,8", "rb": "🏦 Payee's bank@80,92"},
+ "steps": [
+  {"t": "Unique ID", "s": "The payment of ₹500 carries transaction ID T123.", "go": ["app>sw: pay ₹500 · T123", "sw>pb: debit T123"]},
+  {"t": "Atomic debit", "s": "The bank checks the balance and debits, recording T123 in the same step.", "go": "pb>sw: debited", "m": {"Payer debited": "₹500"}},
+  {"t": "Reply lost", "tag": "problem", "s": "The confirmation never reaches the app, which retries.", "go": ["sw>app!: lost", "app>sw: pay ₹500 · T123", "sw>pb: debit T123"]},
+  {"t": "Seen it", "tag": "fix", "s": "The bank recognises T123 and refuses to debit again, like a cheque number already cleared.", "go": "pb>sw: already processed", "m": {"Payer debited": "+₹500 (once)"}},
+  {"t": "Credit fails?", "tag": "result", "s": "If the payee's bank can't credit, the switch checks status and the debit is automatically reversed.", "go": ["sw>rb!: credit failed", "sw>pb: reverse T123"], "k": "A unique ID honoured by every party, atomic debits, status checks and automatic reversals."}
+ ]}
+```
+
 **In one line:** every transaction has a globally unique ID that every party (app, payment switch, banks) uses to deduplicate; the payer's bank debits atomically with a balance check; and when a response is lost, the system **checks status** and reverses automatically instead of retrying blindly, so the same money can't be spent twice.
 
 > [!REAL] The same cheque can't be cleared twice

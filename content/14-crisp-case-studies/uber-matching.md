@@ -1,3 +1,15 @@
+```flow
+{"title": "Find the closest free driver, once",
+ "nodes": {"r": "🧍 Rider@0,50", "disp": "🧩 Dispatcher@38,50", "cells": "🗺️ Map cells@75,0", "d1": "🚗 Driver 1@100,50", "d2": "🚗 Driver 2@75,100"},
+ "steps": [
+  {"t": "Request", "s": "The rider's pickup point maps to a hexagonal map cell.", "go": "r>disp: pickup here"},
+  {"t": "Look nearby", "s": "The dispatcher checks that cell and the ring around it for free drivers.", "go": ["disp>cells: free in cell + ring?", "cells>disp: drivers 1, 2"]},
+  {"t": "Best ETA", "tag": "idea", "s": "Rank by estimated time to pickup on real roads, not straight-line distance.", "note": {"d1": "3 min", "d2": "6 min"}},
+  {"t": "Claim atomically", "tag": "problem", "s": "Another dispatcher also wants driver 1. A compare-and-set on the driver's status lets only one claim succeed.", "go": "disp>d1: claim if FREE", "note": {"d1": "+claimed"}},
+  {"t": "Offer", "tag": "result", "s": "Driver 1 gets the offer; if they decline, the next best is tried.", "go": ["d1>disp: accept", "disp>r: driver 3 min away"], "k": "Spatial index for 'who's near', ETA for ranking, atomic claim so nobody is double-booked."}
+ ]}
+```
+
 **In one line:** drivers' live positions are kept in memory in a geographic grid, so finding nearby drivers is a lookup of a few grid cells; candidates are ranked by real travel time, and the chosen driver is locked with an atomic state change.
 
 > [!REAL] The auto stand outside the station

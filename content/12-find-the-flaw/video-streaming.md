@@ -1,3 +1,15 @@
+```flow
+{"title": "A video platform that can't stream",
+ "nodes": {"cr": "🎬 Creator@0,10", "app": "🖥️ App server@35,10", "st": "🪣 Object storage@70,10", "w": "⚙️ Transcode workers@100,50", "cdn": "🌍 CDN@70,90", "v": "📱 Viewer@0,90"},
+ "steps": [
+  {"t": "4 GB through the app", "tag": "problem", "s": "**Flaw 1:** the whole file is POSTed through an app server. A Wi-Fi blip restarts it from zero.", "go": ["cr>app!: 4 GB POST… dropped"]},
+  {"t": "Chunks to storage", "tag": "fix", "s": "Upload resumable chunks straight to object storage using signed URLs.", "go": ["cr>app: start upload", "app>cr: signed URLs", "cr>st: chunk 1…500"]},
+  {"t": "Transcode off the request path", "tag": "fix", "s": "**Flaw 2:** transcoding on the app server blocks it for hours. Queue the job and let a worker fleet do it.", "go": ["st>w: new video", "w>st: renditions"]},
+  {"t": "One size fits nobody", "tag": "fix", "s": "**Flaw 3:** a single 1080p file buffers on phones. Produce several qualities in short segments so the player can switch.", "note": {"w": "240p … 1080p"}},
+  {"t": "Serve from the edge", "tag": "result", "s": "**Flaw 4:** bytes come from app servers in one data centre. Serve segments from a CDN near each viewer.", "go": ["v>cdn: segment 12 @ 480p", "cdn>st: miss", "st>cdn", "cdn>v: segment"], "k": "Direct chunked uploads, async transcoding, adaptive bitrate and a CDN."}
+ ]}
+```
+
 Here is a proposed design for a video platform with **10 million daily viewers worldwide** and creators uploading files of up to 4 GB. Find the problems before opening the review.
 
 > [!REAL] Uploading a 4 GB wedding video

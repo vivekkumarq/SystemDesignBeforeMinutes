@@ -1,3 +1,16 @@
+```flow
+{"title": "A token bucket at work",
+ "metrics": ["Tokens left"],
+ "nodes": {"u": "📱 Client@0,50", "rl": "🪣 Token bucket (10)@45,50", "api": "🖥️ API@100,50"},
+ "steps": [
+  {"t": "Full bucket", "s": "The bucket holds up to 10 tokens and refills 1 per second. Each request spends one.", "add": "u rl api", "m": {"Tokens left": "10"}},
+  {"t": "Burst", "s": "The client sends 3 quick requests. Bursts are allowed while tokens last.", "go": [["u>rl: req", "u>rl: req", "u>rl: req"], ["rl>api", "rl>api", "rl>api"]], "m": {"Tokens left": "7"}},
+  {"t": "Empty", "tag": "problem", "s": "A script fires many more requests and drains the bucket.", "go": [["u>rl", "u>rl", "u>rl"]], "note": {"rl": "!empty"}, "m": {"Tokens left": "!0"}},
+  {"t": "Rejected", "s": "The next request gets `429 Too Many Requests` with a `Retry-After` header. The API is protected.", "go": ["u>rl: req", "rl>u!: 429 retry in 1s"]},
+  {"t": "Refilled", "tag": "result", "s": "A second later there's a token again and the request goes through.", "go": ["u>rl: req", "rl>api", "api>u: 200"], "m": {"Tokens left": "+0 → 1 → 0"}, "k": "Token bucket allows short bursts but caps the average rate. Across many servers, keep the counters in a shared store like Redis."}
+ ]}
+```
+
 A rate limiter caps how many requests a client can make in a period of time. It protects services from abuse and overload, enforces fair use and pricing tiers, and controls cost. There are five classic algorithms; each makes a different trade-off between accuracy, burst handling and memory.
 
 ## 1. Token bucket

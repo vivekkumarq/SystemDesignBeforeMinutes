@@ -1,3 +1,15 @@
+```flow
+{"title": "Four flaws in a delivery design",
+ "nodes": {"rider": "🛵 Delivery partners@0,10", "rest": "🍳 Restaurant@0,90", "api": "🖥️ API@35,50", "geo": "📍 Geo index (memory)@70,10", "sql": "🗄️ Orders DB@70,90", "disp": "🧩 Dispatcher@100,50"},
+ "steps": [
+  {"t": "Pings flood SQL", "tag": "problem", "s": "**Flaw 1:** every partner's location, every second, is an UPDATE on the same database that holds orders.", "go": [["rider>api: lat,lng", "rider>api: lat,lng"], "api>sql: UPDATE location ×200K/s"], "note": {"sql": "!overloaded"}},
+  {"t": "Locations in memory", "tag": "fix", "s": "Send pings to an in-memory geo index instead. They're short-lived and don't need a transaction.", "cut": "api-sql", "go": [["rider>api: lat,lng"], "api>geo: update cell"]},
+  {"t": "Nearest, not all", "tag": "fix", "s": "**Flaw 2:** don't scan every free partner in the country. Ask the geo index for free partners in nearby cells.", "go": ["disp>geo: free near restaurant?", "geo>disp: 5 partners"]},
+  {"t": "Double assignment", "tag": "fix", "s": "**Flaw 3:** two orders can pick the same partner. Assign with a conditional update (`WHERE status = 'FREE'`); only one succeeds.", "go": [["disp>sql: assign P7 to order 1", "disp>sql: assign P7 to order 2"], ["sql>disp: ok", "sql>disp!: already busy"]]},
+  {"t": "Push to restaurants", "tag": "result", "s": "**Flaw 4:** restaurants polling every 30 seconds delays food. Push new orders over a persistent connection.", "go": "api>rest: new order (push)", "k": "Hot ephemeral data in memory, spatial queries in a geo index, atomic assignment, and push instead of polling."}
+ ]}
+```
+
 A team designs a food-delivery platform: customers order from restaurants, restaurants accept, a delivery partner is assigned and tracked live. Expected peak: **dinner rush, 20,000 orders per minute** across many cities. Find the problems.
 
 > [!REAL] Dinner rush at 8 p.m.

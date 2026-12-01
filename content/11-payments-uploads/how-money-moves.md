@@ -1,3 +1,15 @@
+```flow
+{"title": "₹200 over UPI, step by step",
+ "nodes": {"payer": "📱 Payer's app@0,50", "sw": "🔀 UPI switch@40,50", "pb": "🏦 Payer's bank@80,8", "rb": "🏦 Payee's bank@80,92", "m": "🏪 Shop@100,50"},
+ "steps": [
+  {"t": "Pay", "s": "The payer scans the shop's QR code and approves ₹200 with their UPI PIN. Every payment gets a unique transaction ID.", "go": "payer>sw: pay ₹200 · txn T81"},
+  {"t": "Debit", "s": "The switch asks the payer's bank to debit the account. The bank checks the PIN and balance.", "go": ["sw>pb: debit T81", "pb>sw: debited"]},
+  {"t": "Credit", "s": "Then the payee's bank is asked to credit the shop's account.", "go": ["sw>rb: credit T81", "rb>sw: credited"]},
+  {"t": "Confirm", "tag": "result", "s": "Both sides are told within seconds.", "go": [["sw>payer: success", "rb>m: ₹200 received"]]},
+  {"t": "Settle later", "tag": "idea", "s": "Real money moves between the banks later, in net settlement batches. Each bank's ledger records what it owes.", "add": "pb-rb", "note": {"sw": "net settlement"}, "k": "Instant confirmation, deferred settlement, and a unique ID that every party uses to avoid double processing."}
+ ]}
+```
+
 Before designing a payment system, you need a mental model of what actually happens when someone pays. "Charge the card" hides a chain of companies, messages and settlement steps that take seconds to authorise and days to settle.
 
 ## The players in a card payment

@@ -1,3 +1,15 @@
+```flow
+{"title": "Searching for 'red running shoes'",
+ "nodes": {"db": "🗄️ Product DB@0,85", "app": "🛒 Shop@0,15", "es": "🔍 Search cluster@45,50", "sh1": "🧩 Shard 1@95,10", "sh2": "🧩 Shard 2@95,90"},
+ "steps": [
+  {"t": "Index products", "s": "Products live in the main database. A sync job copies them into the search cluster, which splits them into words.", "go": ["db>es: product 3, 7, 9", ["es>sh1: index", "es>sh2: index"]]},
+  {"t": "Inverted index", "tag": "idea", "s": "Like a book's index: each word lists the products that contain it. `red → 3, 9`; `shoes → 3, 7`.", "note": {"sh1": "red → 3, 9", "sh2": "shoes → 3, 7"}},
+  {"t": "Search", "s": "The shopper's query goes to any node, which forwards it to every shard.", "go": ["app>es: red running shoes", ["es>sh1", "es>sh2"]]},
+  {"t": "Score and merge", "s": "Each shard returns its best matches with relevance scores; the node merges them.", "go": [["sh1>es: top 10", "sh2>es: top 10"], "es>app: 20 results"]},
+  {"t": "Source of truth", "tag": "result", "s": "Prices and stock are still read from the database when you open a product. The search index can lag by a second or two.", "k": "Search engines are built for full-text relevance, not as the system of record."}
+ ]}
+```
+
 A relational database can find a row by ID instantly, but ask it "which of 50 million products mention *waterproof hiking boots*, ranked by relevance, with typos forgiven?" and it struggles. Search engines such as Elasticsearch and OpenSearch are built for exactly that question.
 
 ## The core idea: the inverted index

@@ -1,3 +1,16 @@
+```flow
+{"title": "Splitting a billion users",
+ "metrics": ["Rows per database"],
+ "nodes": {"app": "🖥️ App@0,50", "rt": "🧭 Shard router@35,50", "db": "🗄️ One big DB@85,50", "s1": "🧩 Shard 1@85,0", "s2": "🧩 Shard 2@85,50", "s3": "🧩 Shard 3@85,100"},
+ "steps": [
+  {"t": "Too big for one", "tag": "problem", "s": "One database holds every user. Disk, memory and write throughput are all maxed out.", "go": "app>db: query", "note": {"db": "!4 TB, slow"}, "m": {"Rows per database": "!1,000,000,000"}},
+  {"t": "Split by user_id", "tag": "fix", "s": "Divide the rows across three shards. Each shard is a full database with a third of the users.", "hide": "db", "add": "rt s1 s2 s3", "go": "app>rt", "m": {"Rows per database": "+333M"}},
+  {"t": "Route a request", "s": "The **shard key** decides where each row lives: `hash(42) % 3 = 0`, so user 42 lives on shard 1.", "go": ["app>rt: user 42", "rt>s1: hash → 0", "s1>app: row"]},
+  {"t": "Hot shard", "tag": "problem", "s": "A celebrity's data lands on shard 3 and that one machine is overwhelmed. Choose keys that spread load evenly.", "go": [["rt>s3", "rt>s3: likes"]], "hot": "s3", "note": {"s3": "!hot"}},
+  {"t": "Cross-shard query", "tag": "problem", "s": "'Top 10 users by followers' must ask every shard and merge the answers: slow and complex.", "go": [["rt>s1: top 10?", "rt>s2: top 10?", "rt>s3: top 10?"], ["s1>rt", "s2>rt", "s3>rt"]], "k": "Pick the shard key from your most common query, and expect joins and transactions across shards to hurt."}
+ ]}
+```
+
 Sharding (horizontal partitioning) splits one large dataset across many databases, called **shards**, so that each holds only part of the rows. It is the main way to scale **writes** and total data size beyond one machine. It is also one of the most expensive decisions you can make, so it should come last on the scaling ladder.
 
 ## Partitioning vocabulary

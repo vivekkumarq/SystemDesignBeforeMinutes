@@ -1,3 +1,14 @@
+```flow
+{"title": "Ask for 'upi', get the right object",
+ "nodes": {"c": "🛒 Checkout@0,50", "f": "🏭 PaymentFactory@45,50", "card": "💳 CardPayment@100,8", "upi": "📲 UpiPayment@100,50", "cod": "💵 CashOnDelivery@100,92"},
+ "steps": [
+  {"t": "Ask by name", "s": "Checkout only knows the customer chose 'upi'. It asks the factory.", "go": ["c>f: create('upi')", "f>upi: new UpiPayment()", "upi>c: Payment"]},
+  {"t": "Same interface", "tag": "idea", "s": "Whatever comes back is a `Payment`. Checkout just calls `pay()`.", "go": "c>upi: pay(₹450)"},
+  {"t": "Another choice", "s": "Card works the same way; checkout code doesn't change.", "go": ["c>f: create('card')", "f>card: new CardPayment()"]},
+  {"t": "Add a type", "tag": "result", "s": "Cash on delivery is a new class plus one line in the factory. Callers are untouched.", "add": "cod f-cod", "k": "A factory centralises 'which class?' so the rest of the code depends only on the interface."}
+ ]}
+```
+
 **Intent:** separate **creating** objects from **using** them, so calling code doesn't hard-code concrete classes.
 
 **Family:** creational. There are three related variations, from simplest to most flexible.

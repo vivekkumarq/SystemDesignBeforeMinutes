@@ -1,3 +1,16 @@
+```flow
+{"title": "Create a short link, then follow it",
+ "metrics": ["Redirect latency"],
+ "nodes": {"u": "👤 User@0,50", "api": "🖥️ API servers@33,50", "kg": "🔢 ID range service@66,0", "c": "⚡ Cache@66,100", "db": "🗄️ Database@100,50"},
+ "steps": [
+  {"t": "Get a block of IDs", "tag": "idea", "s": "Each API server grabs a block of a million IDs at a time, so it can create codes without coordinating on every request.", "go": ["api>kg: next range", "kg>api: 1,000,000–1,999,999"]},
+  {"t": "Shorten", "s": "Take the next ID, encode it in base 62 (a–z, A–Z, 0–9) and save code → URL.", "go": ["u>api: POST long URL", "api>db: INSERT 4c92 → url", "api>u: /4c92"]},
+  {"t": "Popular redirect", "s": "Most clicks are for a few hot links, served from cache.", "go": ["u>api: GET /4c92", "api>c: get", "c>api: hit", "api>u: 302 → long URL"], "m": {"Redirect latency": "+~5 ms"}},
+  {"t": "Cold redirect", "s": "A rarely used link misses the cache and is read from the database once.", "go": ["api>c: get", "c>api: miss", "api>db: SELECT", "db>api: url", "api>c: set"], "m": {"Redirect latency": "~20 ms"}},
+  {"t": "301 or 302?", "tag": "result", "s": "`301` lets browsers cache the redirect (fewer hits, no analytics). `302` sends every click through you (analytics, more load).", "k": "Reads outnumber writes ~100:1, so the design is mostly about a fast, cached read path."}
+ ]}
+```
+
 Design a service like TinyURL or bit.ly: turn a long URL into a short code, redirect visitors from the short code to the original URL, and count clicks.
 
 ## 1. Requirements

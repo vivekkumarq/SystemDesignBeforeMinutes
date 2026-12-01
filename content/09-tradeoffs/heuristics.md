@@ -1,3 +1,15 @@
+```flow
+{"title": "Rules of thumb, applied",
+ "nodes": {"req": "📋 Requirement@0,50", "c": "⚡ Cache@55,0", "q": "📨 Queue@100,30", "cdn": "🌍 CDN@100,72", "acid": "🏦 ACID database@55,100"},
+ "steps": [
+  {"t": "Read-heavy?", "tag": "idea", "s": "100 reads for every write: put a cache in front and add read replicas.", "go": "req>c: 100:1 reads"},
+  {"t": "Spiky writes?", "tag": "idea", "s": "Sudden bursts of work: put a queue in between and let workers catch up.", "go": "req>q: bursts"},
+  {"t": "Users everywhere?", "tag": "idea", "s": "Global audience with static content: a CDN close to them.", "go": "req>cdn: worldwide"},
+  {"t": "Money involved?", "tag": "idea", "s": "Payments and balances: ACID transactions plus idempotency keys on every write.", "go": "req>acid: payments"},
+  {"t": "Then do the maths", "tag": "result", "s": "Heuristics give a starting point. Numbers (QPS, data size, latency targets) decide whether you really need each box.", "k": "Say the rule, then justify it with an estimate. That's what interviewers listen for."}
+ ]}
+```
+
 Trade-off questions don't have a right answer to memorise. They test whether you can reason from requirements to a choice and say what you're giving up. These rules of thumb make that reasoning fast and visible.
 
 ## The universal method

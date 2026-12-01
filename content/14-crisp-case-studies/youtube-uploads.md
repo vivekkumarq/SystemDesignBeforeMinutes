@@ -1,3 +1,16 @@
+```flow
+{"title": "Why a 2-hour video is ready in minutes",
+ "metrics": ["Processing time"],
+ "nodes": {"cr": "🎬 Creator@0,50", "up": "⬆️ Upload service@30,50", "split": "✂️ Splitter@60,50", "w1": "⚙️ Worker@95,0", "w2": "⚙️ Worker@100,50", "w3": "⚙️ Worker@95,100"},
+ "steps": [
+  {"t": "Upload in chunks", "s": "The file arrives in resumable chunks and is saved as the original.", "go": "cr>up: chunks"},
+  {"t": "One worker?", "tag": "problem", "s": "Transcoding the whole video on one machine, quality by quality, would take hours.", "go": "up>split: 2 h video", "m": {"Processing time": "!hours"}},
+  {"t": "Cut into pieces", "tag": "fix", "s": "The splitter cuts the video into short pieces at keyframes, like parts on an assembly line.", "note": {"split": "720 pieces"}},
+  {"t": "In parallel", "s": "Hundreds of workers transcode different pieces into every quality at the same time.", "go": [["split>w1: pieces 1–240", "split>w2: 241–480", "split>w3: 481–720"]], "m": {"Processing time": "+minutes"}},
+  {"t": "Publish", "tag": "result", "s": "Finished segments are listed in a manifest; low qualities can go live first while 4K finishes.", "go": [["w1>up: done", "w2>up: done", "w3>up: done"]], "k": "Split the work, run it in parallel, publish progressively."}
+ ]}
+```
+
 **In one line:** uploads go in chunks straight to storage, get split and transcoded in parallel into many small segments at several qualities, and are served from caches close to viewers, so no single machine ever handles a whole video or a whole audience.
 
 > [!REAL] A factory assembly line

@@ -1,3 +1,15 @@
+```flow
+{"title": "The CDN as a shield",
+ "nodes": {"bots": "🤖 Botnet@0,10", "u": "📱 Real user@0,90", "e": "🛡️ Edge + WAF@45,50", "o": "🏛️ Origin@100,50"},
+ "steps": [
+  {"t": "DDoS flood", "tag": "problem", "s": "A botnet sends a huge flood. It lands on hundreds of edge locations, each absorbing a slice.", "go": [["bots>e: flood", "bots>e: flood", "bots>e: flood"]], "note": {"e": "absorbing"}},
+  {"t": "WAF blocks attacks", "tag": "fix", "s": "The web application firewall spots an SQL injection attempt and blocks it at the edge.", "go": ["bots>e: ' OR 1=1 --", "e>bots!: 403"]},
+  {"t": "Real users pass", "s": "Normal requests go through untouched.", "go": ["u>e: GET /", "e>o", "o>e", "e>u: page"]},
+  {"t": "Hide the origin", "tag": "fix", "s": "The origin only accepts traffic from the CDN's addresses, so attackers can't go around the shield.", "go": "bots>o!: refused", "note": {"o": "+CDN only"}},
+  {"t": "Signed URLs", "tag": "result", "s": "Paid content uses links with an expiring signature. The edge checks it without asking the origin.", "go": ["u>e: video?token=…", "e>u: ✓ valid"], "k": "Absorb floods, filter attacks, hide the origin and check signatures, all before traffic reaches you."}
+ ]}
+```
+
 Because a CDN sits in front of everything, it becomes your first line of defence and a big part of your availability story. It also introduces its own risks if configured carelessly.
 
 ## Security at the edge

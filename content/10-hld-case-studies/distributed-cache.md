@@ -1,3 +1,15 @@
+```flow
+{"title": "A cache spread over three nodes",
+ "nodes": {"app": "🖥️ App@0,50", "cl": "📚 Cache client@33,50", "n1": "⚡ Node A@75,0", "n2": "⚡ Node B@100,50", "n3": "⚡ Node C@75,100"},
+ "steps": [
+  {"t": "Pick a node", "tag": "idea", "s": "The client library hashes the key onto a consistent-hash ring and finds the owning node.", "go": ["app>cl: get user:7", "cl>n2: get user:7", "n2>cl: hit"], "add": "n1-n2 n2-n3 n3-n1"},
+  {"t": "Spread out", "s": "Different keys land on different nodes, so memory and traffic are shared.", "go": [["cl>n1: product:3", "cl>n3: cart:9"]]},
+  {"t": "Node B dies", "tag": "problem", "s": "Node B crashes. Its keys now map to the next node on the ring: C.", "down": "n2", "go": ["cl>n3: get user:7", "n3>cl: miss"]},
+  {"t": "Refill", "s": "Only B's share of keys miss and are reloaded from the database. A and C keep their data.", "go": "cl>n3: set user:7"},
+  {"t": "Hot keys", "tag": "result", "s": "For a key everyone reads, keep copies on several nodes or a small local cache in each app server.", "k": "Consistent hashing limits the damage from node changes; replication and local caches handle hot keys."}
+ ]}
+```
+
 Design a distributed in-memory cache like Redis Cluster or Memcached: a key-value store spread across many nodes, with sub-millisecond reads and writes, that keeps working when nodes fail.
 
 ## 1. Requirements

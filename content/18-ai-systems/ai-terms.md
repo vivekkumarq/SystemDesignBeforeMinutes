@@ -1,3 +1,16 @@
+```flow
+{"title": "One question through an AI assistant",
+ "metrics": ["Tokens"],
+ "nodes": {"u": "🙋 User@0,50", "app": "🤖 Assistant app@30,50", "vec": "🧭 Vector search@65,8", "llm": "🧠 LLM@100,50", "guard": "🛡️ Guardrails@65,92"},
+ "steps": [
+  {"t": "Question", "s": "'How do I get a refund for a damaged item?' The text is split into tokens.", "go": "u>app: question", "m": {"Tokens": "12"}},
+  {"t": "Retrieve", "tag": "idea", "s": "**RAG:** the question is turned into an embedding and the most similar help-centre passages are fetched.", "go": ["app>vec: embedding", "vec>app: 3 passages"]},
+  {"t": "Prompt", "s": "Instructions, passages and the question go into the model's context window.", "go": "app>llm: prompt + context", "m": {"Tokens": "1,900"}},
+  {"t": "Generate", "s": "**Inference:** the model writes the answer token by token, streamed back as it goes.", "go": "llm>app: streamed answer"},
+  {"t": "Check", "tag": "result", "s": "**Guardrails** check the output (no private data, on topic) before it's shown, with citations.", "go": ["app>guard: check", "guard>app: ok", "app>u: answer + sources"], "k": "Tokens, embeddings, retrieval, context window, inference and guardrails, all in one request."}
+ ]}
+```
+
 More and more design interviews include a system built around machine learning or large language models (LLMs): a support chatbot, semantic search, recommendations, document Q&A. You don't need to be an ML researcher, but you do need the vocabulary and an idea of what each piece costs. Here are the terms in plain language.
 
 ## Models and training

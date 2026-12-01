@@ -1,3 +1,16 @@
+```flow
+{"title": "Why did checkout get slow?",
+ "metrics": ["p99 latency", "Error rate"],
+ "nodes": {"u": "📱 Users@0,50", "gw": "🚪 Gateway@30,50", "ord": "🧾 Order service@62,12", "pay": "💳 Payment service@62,88", "db": "🗄️ Payments DB@100,88", "obs": "📈 Dashboards@100,12"},
+ "steps": [
+  {"t": "An alert fires", "tag": "problem", "s": "**Metrics** show p99 checkout latency at 2.4 s against an objective of 500 ms.", "go": "gw>obs: metrics", "hot": "obs", "m": {"p99 latency": "!2.4 s", "Error rate": "0.4%"}},
+  {"t": "Logs", "s": "**Logs** from the order service are full of `timeout calling payment-service`.", "go": "ord>obs: logs: timeout…"},
+  {"t": "One trace", "tag": "idea", "s": "A **trace** follows one request across services with timings. Almost all the time is spent inside payments.", "go": ["u>gw: 5 ms", "gw>ord: 40 ms", "ord>pay: 2,300 ms", "pay>db: waiting for pool"]},
+  {"t": "Root cause", "s": "The payments database connection pool is exhausted after a deploy halved its size.", "note": {"db": "!pool 10/10"}},
+  {"t": "Fixed", "tag": "result", "s": "Restore the pool size. Latency returns to normal, and the error budget stops burning.", "go": ["ord>pay: 120 ms", "pay>db: ok"], "m": {"p99 latency": "+380 ms", "Error rate": "+0.02%"}, "k": "Metrics tell you something is wrong, logs tell you what, traces tell you where."}
+ ]}
+```
+
 A fast, scalable API is designed in, then **proved** by measurement. This lesson covers the performance techniques that matter most and the observability you need to know whether they are working.
 
 ## Making APIs fast

@@ -1,3 +1,15 @@
+```flow
+{"title": "A task queue vs an event log",
+ "nodes": {"p": "📤 Producer@0,50", "rmq": "🐇 RabbitMQ queue@45,8", "kf": "🗃️ Kafka topic@45,92", "w": "⚙️ Email worker@100,8", "a1": "📥 Analytics@100,62", "a2": "📥 Billing@100,100"},
+ "steps": [
+  {"t": "RabbitMQ: deliver a task", "tag": "idea", "s": "The broker pushes the message to one worker. When the worker acknowledges, the message is gone.", "go": ["p>rmq: send email #7", "rmq>w: task", "w>rmq: ack"], "note": {"rmq": "removed"}},
+  {"t": "Smart routing", "s": "Exchanges route by rules (topic, headers), and there are priorities and per-message delays. Good for job queues.", "note": {"rmq": "routing key: email.*"}},
+  {"t": "Kafka: append to a log", "tag": "idea", "s": "Kafka appends the event to a partitioned log and keeps it for days.", "go": "p>kf: order.placed"},
+  {"t": "Many readers", "s": "Each consumer group reads the same events at its own pace, and can rewind to replay.", "go": [["kf>a1: offset 900", "kf>a2: offset 450"]]},
+  {"t": "Choose", "tag": "result", "s": "Work to be done once by someone: RabbitMQ. Facts many systems react to, with replay and very high throughput: Kafka.", "k": "Queue = messages are consumed and removed. Log = messages are retained and read by offset."}
+ ]}
+```
+
 **The short version:** Kafka is a distributed, durable **log** built for high-throughput event streams, replay and many independent consumers. RabbitMQ is a **message broker** built for flexible routing and per-message work distribution. Both can do the other's job in a pinch, but each shines in its own lane.
 
 ## Side by side

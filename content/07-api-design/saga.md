@@ -1,3 +1,15 @@
+```flow
+{"title": "Booking a trip when the payment fails",
+ "nodes": {"c": "📱 Customer@0,50", "o": "🧭 Trip orchestrator@40,50", "f": "✈️ Flights@92,0", "h": "🏨 Hotels@100,50", "p": "💳 Payments@92,100"},
+ "steps": [
+  {"t": "Hold the flight", "s": "Each service has its own database, so there's no single transaction. The orchestrator works step by step.", "go": ["c>o: book Goa trip", "o>f: hold seat", "f>o: held"]},
+  {"t": "Hold the hotel", "s": "Second step: reserve the room.", "go": ["o>h: hold room", "h>o: held"]},
+  {"t": "Payment fails", "tag": "problem", "s": "The card is declined. The flight and room are already held.", "go": ["o>p: charge ₹18,000", "p>o!: declined"]},
+  {"t": "Compensate", "tag": "fix", "s": "Undo what was done, in reverse order: release the room, then the seat. Each step has a matching undo.", "go": ["o>h: cancel hold", "o>f: cancel hold"], "note": {"f": "released", "h": "released"}},
+  {"t": "Tell the customer", "tag": "result", "s": "The customer is told clearly and nothing is charged.", "go": "o>c: not booked, ₹0 charged", "k": "A saga = a series of local transactions, each with a compensating action. Orchestrated (one coordinator) or choreographed (events)."}
+ ]}
+```
+
 In a microservice architecture, one business action often touches several services, each with its own database. You cannot wrap them in a single ACID transaction. A **saga** replaces one big transaction with a sequence of local transactions, each followed by the next step, and **compensating actions** that undo earlier steps if a later one fails.
 
 ## The problem

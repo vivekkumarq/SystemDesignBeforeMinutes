@@ -1,3 +1,16 @@
+```flow
+{"title": "Finding one email in 10 million rows",
+ "metrics": ["Rows read", "Time"],
+ "nodes": {"app": "🖥️ App@0,50", "idx": "🗂️ Index on email@50,10", "tbl": "📚 users table@50,90", "row": "📄 Row 7,412,009@100,50"},
+ "steps": [
+  {"t": "Full scan", "tag": "problem", "s": "Without an index, the database reads every row looking for `riya@mail.com`.", "go": "app>tbl: WHERE email=…", "note": {"tbl": "!reading 10M rows"}, "m": {"Rows read": "!10,000,000", "Time": "!3 s"}},
+  {"t": "Build an index", "tag": "fix", "s": "An index is a sorted copy of the email column, each entry pointing at its row. Usually a B-tree.", "add": "idx idx-tbl", "note": {"idx": "sorted B-tree"}},
+  {"t": "Indexed lookup", "s": "The database walks a few levels of the tree, then jumps straight to the row.", "go": ["app>idx: riya@mail.com", "idx>row: pointer", "row>app: Riya's row"], "m": {"Rows read": "+4", "Time": "+2 ms"}},
+  {"t": "The cost", "tag": "problem", "s": "Every insert or update must also update the index, and the index takes disk space.", "go": ["app>tbl: INSERT", "tbl>idx: update index"], "note": {"idx": "!extra write"}},
+  {"t": "Rule of thumb", "tag": "result", "s": "Index the columns you filter, join and sort on. Don't index everything.", "k": "An index turns a scan of every row into a few page reads, in exchange for slower writes and more storage."}
+ ]}
+```
+
 An index is a separate data structure that lets the database find rows without reading the whole table, just like the index at the back of a book. The right index can turn a 10-second query into a 1-millisecond one. The wrong ones slow down every write.
 
 ## Without and with an index

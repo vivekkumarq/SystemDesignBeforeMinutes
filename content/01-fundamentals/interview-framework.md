@@ -1,3 +1,16 @@
+```flow
+{"title": "The framework on a URL shortener",
+ "metrics": ["Stage"],
+ "nodes": {"u": "👤 User@0,50", "api": "🖥️ API service@38,50", "c": "⚡ Cache@75,10", "db": "🗄️ Database@75,90", "id": "🔢 ID generator@100,50"},
+ "steps": [
+  {"t": "Requirements", "s": "Shorten a long URL; redirect a short one. About 100 redirects for every new link. Links never expire.", "add": "u", "m": {"Stage": "1 · Requirements"}},
+  {"t": "API", "s": "Two endpoints: `POST /shorten` returns a code; `GET /{code}` redirects.", "go": ["u>api: POST /shorten", "api>u: code aZ3"], "m": {"Stage": "2 · API"}},
+  {"t": "Data model", "s": "One table: code → long URL, plus created time. Simple key lookups, so almost any database works.", "go": ["api>db: INSERT aZ3 → url"], "m": {"Stage": "3 · Data"}},
+  {"t": "Scale the reads", "tag": "fix", "s": "Reads dominate, so put a cache in front. Most redirects never touch the database.", "go": ["u>api: GET /aZ3", "api>c: aZ3?", "c>api: hit", "api>u: 301 redirect"], "m": {"Stage": "4 · Scale"}},
+  {"t": "Deep dive: IDs", "tag": "idea", "s": "Codes must be unique across many servers. A counter-based ID generator plus base-62 encoding gives short, collision-free codes.", "go": ["api>id: next id", "id>api: 125312 → base62"], "m": {"Stage": "5 · Deep dive"}, "k": "Requirements → API → data → high-level design → deep dive. Same five steps for any question."}
+ ]}
+```
+
 Interviewers can tell within ten minutes whether a candidate has a method. A method keeps you calm, makes sure you cover what is graded and leaves time for the deep dives where seniority shows. Here is one that works for almost any "design X" question.
 
 ## The six steps

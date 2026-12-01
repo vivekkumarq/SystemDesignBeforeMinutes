@@ -1,3 +1,16 @@
+```flow
+{"title": "The IPL final on a streaming app",
+ "metrics": ["Concurrent viewers", "Origin requests/s"],
+ "nodes": {"fans": "👥 Millions of fans@0,50", "e1": "🌍 Edge Mumbai@40,10", "e2": "🌍 Edge Delhi@40,90", "sh": "🛡️ Origin shield@70,50", "o": "🎥 Live encoder@100,0"},
+ "steps": [
+  {"t": "Video in chunks", "tag": "idea", "s": "Live video is cut into small segments of a few seconds each. Each new segment is a new file.", "go": "o>sh: segment 1023", "m": {"Concurrent viewers": "20M+"}},
+  {"t": "Shield fans out", "s": "A shield layer fetches once from the encoder and feeds every edge.", "go": [["sh>e1: seg 1023", "sh>e2: seg 1023"]]},
+  {"t": "Millions ask", "s": "Fans everywhere request the same segment within the same few seconds. The edges serve it from memory.", "go": [["fans>e1", "fans>e2"], ["e1>fans", "e2>fans"]]},
+  {"t": "Collapse requests", "tag": "fix", "s": "If 10,000 requests arrive before the segment is cached, the edge sends **one** request upstream and makes the rest wait for it.", "note": {"e1": "+1 upstream fetch"}, "go": "e1>sh: one fetch"},
+  {"t": "Origin is calm", "tag": "result", "s": "The encoder serves a handful of requests per segment while the CDN serves tens of millions.", "m": {"Origin requests/s": "+a few"}, "k": "For live events, the CDN does almost all the work. Plan capacity per edge, and test before match day."}
+ ]}
+```
+
 Here is how you would put a CDN in front of a real application, step by step, using an online store with a web app, an API, product images and a few promotional videos as the example.
 
 ## Step 1: Classify the traffic

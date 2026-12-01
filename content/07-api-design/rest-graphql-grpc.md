@@ -1,3 +1,15 @@
+```flow
+{"title": "Loading one profile screen, three ways",
+ "metrics": ["Round trips from the phone"],
+ "nodes": {"app": "📱 Profile screen@0,50", "rest": "🌐 REST API@45,0", "gql": "🧩 GraphQL API@45,50", "be": "🖥️ Backend services@100,50", "grpc": "⚡ Posts service@100,100"},
+ "steps": [
+  {"t": "REST", "tag": "idea", "s": "One URL per resource: the screen needs `/users/7`, `/users/7/posts` and `/users/7/followers`. Three round trips, each returning more fields than needed.", "go": ["app>rest: /users/7", "app>rest: /users/7/posts", "app>rest: /users/7/followers", "rest>app: 3 responses"], "m": {"Round trips from the phone": "!3"}},
+  {"t": "GraphQL", "tag": "idea", "s": "One query asks for exactly the fields the screen shows; the server gathers them.", "go": ["app>gql: { user { name posts(3) followers } }", "gql>be: fetch", "be>gql", "gql>app: exactly that"], "m": {"Round trips from the phone": "+1"}},
+  {"t": "gRPC inside", "tag": "idea", "s": "Between backend services, gRPC sends compact binary messages over HTTP/2 with a typed contract. Fast and strict.", "go": ["be>grpc: GetPosts(user=7)", "grpc>be: protobuf"]},
+  {"t": "How to choose", "tag": "result", "s": "Public, cache-friendly APIs: REST. Many client screens with different needs: GraphQL. Service-to-service: gRPC.", "k": "They're not rivals: many companies use all three, each where it fits."}
+ ]}
+```
+
 REST, GraphQL and gRPC are the three API styles you will be asked to compare. Each is the best choice somewhere, and real systems often use all three: REST for public APIs, GraphQL for rich client apps, gRPC between internal services.
 
 ## REST

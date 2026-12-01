@@ -1,3 +1,14 @@
+```flow
+{"title": "A travel plug for an old SMS API",
+ "nodes": {"app": "📱 App@0,30", "tgt": "🔌 SmsSender interface@33,75", "ad": "🔁 LegacySmsAdapter@66,25", "old": "📟 Old SMS vendor@100,70"},
+ "steps": [
+  {"t": "The expected shape", "s": "The app calls `send(phone, text)` on anything that implements SmsSender.", "go": "app>tgt: send(98…, 'OTP 4821')"},
+  {"t": "A mismatch", "tag": "problem", "s": "The old vendor only offers `transmit(xmlPayload)`. The plug doesn't fit the socket.", "add": "old"},
+  {"t": "Adapter", "tag": "fix", "s": "The adapter implements SmsSender and translates the call into the vendor's format.", "go": ["tgt>ad: send(…)", "ad>old: transmit(<sms>…)"]},
+  {"t": "Swap freely", "tag": "result", "s": "Changing vendors later means writing a new adapter. The app never changes.", "k": "An adapter converts one interface into the one your code expects."}
+ ]}
+```
+
 **Intent:** let classes with **incompatible interfaces** work together by wrapping one of them in an object that translates calls.
 
 **Family:** structural. Also called a *wrapper*.

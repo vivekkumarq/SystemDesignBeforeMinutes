@@ -1,3 +1,16 @@
+```flow
+{"title": "Losing a server without losing users",
+ "metrics": ["Availability", "Downtime per year"],
+ "nodes": {"u": "👥 Users@0,50", "lb": "⚖️ Load balancer@30,50", "a": "🖥️ App A@62,12", "b": "🖥️ App B@62,88", "p": "🗄️ Primary DB@100,12", "r": "🗄️ Replica DB@100,88"},
+ "steps": [
+  {"t": "Normal day", "s": "Two app servers, a primary database and a replica that copies every write.", "add": "b-p", "go": ["u>lb", "lb>a", "a>p: write", "p>r: replicate"], "m": {"Availability": "99.9%", "Downtime per year": "8.8 hours"}},
+  {"t": "App A crashes", "tag": "problem", "s": "App A stops answering health checks.", "down": "a", "go": "lb>a!: timeout"},
+  {"t": "Fail over", "tag": "fix", "s": "The balancer sends everything to App B within seconds. Users just see a slightly slower page.", "go": ["u>lb", "lb>b", "b>p"]},
+  {"t": "Database dies", "tag": "problem", "s": "Now the primary database fails. Writes start erroring.", "down": "p", "go": "b>p!: write failed"},
+  {"t": "Promote replica", "tag": "fix", "s": "The replica is promoted to primary and the app points at it. Some setups do this automatically in under a minute.", "add": "b-r", "go": ["b>r: write", "r>b: ok"], "note": {"r": "+new primary"}, "m": {"Availability": "+99.99%", "Downtime per year": "+53 minutes"}, "k": "High availability = no single point of failure. Every box has a spare and something that notices failure."}
+ ]}
+```
+
 Everything fails eventually: disks, servers, network links, whole data centres, and most often, deployments. **High availability** is about keeping the service usable anyway. **Fault tolerance** is the set of techniques that make that possible.
 
 ## Availability in numbers

@@ -1,3 +1,15 @@
+```flow
+{"title": "Matching buy and sell orders",
+ "metrics": ["Last trade"],
+ "nodes": {"b1": "🟢 Buy 10 @ ₹500@0,8", "b2": "🟢 Buy 5 @ ₹499@0,92", "ob": "📒 Order book@50,50", "s1": "🔴 Sell 8 @ ₹500@100,8", "s2": "🔴 Sell 10 @ ₹501@100,92"},
+ "steps": [
+  {"t": "Buyers wait", "s": "Buy orders rest in the book, best price first, then earliest first.", "go": [["b1>ob: rest", "b2>ob: rest"]]},
+  {"t": "A seller arrives", "s": "A sell order for 8 at ₹500 comes in.", "go": "s1>ob: sell 8 @ 500"},
+  {"t": "Match", "tag": "idea", "s": "It matches the best buy (₹500, earliest). 8 shares trade at ₹500.", "go": ["ob>b1: filled 8", "ob>s1: filled 8"], "m": {"Last trade": "8 @ ₹500"}, "note": {"b1": "2 left"}},
+  {"t": "No match", "tag": "result", "s": "A sell at ₹501 is above every bid, so it rests in the book until a buyer meets the price.", "go": "s2>ob: rest", "k": "Price-time priority: best price first, then first come, first served."}
+ ]}
+```
+
 
 > [!REAL] Buying shares on Zerodha
 > Your "buy 10 at ₹500" order sits in an order book until a seller at ₹500 or less appears. Best price first, then earliest order first: price-time priority.

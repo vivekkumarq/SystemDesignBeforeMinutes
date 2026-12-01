@@ -1,3 +1,15 @@
+```flow
+{"title": "Moves, checks and a winner",
+ "nodes": {"x": "❌ Player X@0,10", "o": "⭕ Player O@0,90", "g": "🎮 Game@45,50", "b": "🔲 Board 3×3@100,50"},
+ "steps": [
+  {"t": "X moves", "s": "The game validates the move (in bounds, cell empty, X's turn) and places it.", "go": ["x>g: (1,1)", "g>b: place X"]},
+  {"t": "O moves", "s": "Turns alternate; the game rejects moves out of turn.", "go": ["o>g: (0,0)", "g>b: place O"]},
+  {"t": "Invalid move", "tag": "problem", "s": "O tries an occupied cell and is told to try again.", "go": ["o>g: (1,1)", "g>o!: cell taken"]},
+  {"t": "Win check", "tag": "idea", "s": "After each move, counters for that row, column and diagonals are updated. A counter reaching 3 means a win, checked in O(1).", "go": ["x>g: (2,2)", "g>b: place X", "b>g: diagonal = 3"], "note": {"g": "+X wins"}},
+  {"t": "Pluggable players", "tag": "result", "s": "Player is an interface: a human or a computer strategy can play.", "k": "Board, Player (strategy), Game (turns + rules) and an O(1) win check."}
+ ]}
+```
+
 
 > [!REAL] The game from the back of your notebook
 > Simple rules, which makes it a great test of clean classes: Board, Player, Game, a win check and pluggable computer players.

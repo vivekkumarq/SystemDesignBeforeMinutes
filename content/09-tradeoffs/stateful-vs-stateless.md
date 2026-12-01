@@ -1,3 +1,15 @@
+```flow
+{"title": "Where does your login live?",
+ "nodes": {"u": "📱 User@0,50", "lb": "⚖️ Load balancer@33,50", "a": "🖥️ Server A@72,8", "b": "🖥️ Server B@72,92", "r": "🧠 Session store@100,50"},
+ "steps": [
+  {"t": "Session in memory", "s": "**Stateful:** Server A keeps your login session in its own memory.", "go": ["u>lb: log in", "lb>a", "a>u: welcome"], "note": {"a": "session in RAM"}},
+  {"t": "Wrong server", "tag": "problem", "s": "Your next request lands on Server B, which has never heard of you.", "go": ["u>lb: my orders", "lb>b", "b>u!: please log in"]},
+  {"t": "Sticky sessions?", "tag": "problem", "s": "You could pin each user to one server, but when Server A restarts, everyone on it is logged out.", "down": "a"},
+  {"t": "Stateless servers", "tag": "fix", "s": "**Stateless:** keep the session in a shared store (or a signed token). Any server can handle any request.", "up": "a", "go": ["u>lb: my orders", "lb>b", "b>r: session?", "r>b: user 7 ✓", "b>u: your orders"]},
+  {"t": "Scale freely", "tag": "result", "s": "Add or remove servers at will. State lives in databases, caches and object storage, not in app servers.", "go": [["lb>a", "lb>b"]], "k": "Make app servers stateless; push state into systems built to keep it safe."}
+ ]}
+```
+
 **The short version:** a stateless service keeps nothing about clients between requests, so any instance can serve any request and scaling is easy. A stateful service remembers things locally, which is sometimes necessary and often faster, but makes scaling, failover and deploys harder.
 
 ## Side by side

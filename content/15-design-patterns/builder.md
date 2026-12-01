@@ -1,3 +1,14 @@
+```flow
+{"title": "Building a sandwich one choice at a time",
+ "nodes": {"c": "🧑‍🍳 Client code@0,50", "b": "🧰 SandwichBuilder@50,50", "s": "🥪 Sandwich@100,50"},
+ "steps": [
+  {"t": "Start", "s": "Instead of a constructor with 12 arguments, start a builder.", "go": "c>b: new Builder()"},
+  {"t": "Add choices", "tag": "idea", "s": "Each method sets one option and returns the builder, so calls read like a sentence.", "go": ["c>b: .bread(\"wheat\")", "c>b: .cheese()", "c>b: .toasted(true)"]},
+  {"t": "Build", "s": "`build()` checks the combination is valid, then creates the finished object.", "go": ["c>b: .build()", "b>s: new Sandwich(…)"]},
+  {"t": "Immutable result", "tag": "result", "s": "The sandwich can't change after it is built, which makes it safe to share.", "k": "Use a builder when an object has many optional parts or needs validation before it exists."}
+ ]}
+```
+
 **Intent:** construct a complex object **step by step**, keeping the final object readable to create, valid and (usually) immutable.
 
 **Family:** creational.

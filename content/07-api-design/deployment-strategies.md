@@ -1,3 +1,16 @@
+```flow
+{"title": "Shipping v2 without a scary night",
+ "metrics": ["Traffic on v2", "Errors"],
+ "nodes": {"u": "👥 Users@0,50", "lb": "⚖️ Router@38,50", "v1": "🟦 v1 fleet@90,10", "v2": "🟩 v2 fleet@90,90"},
+ "steps": [
+  {"t": "Recreate", "tag": "problem", "s": "Stop v1, start v2. Simple, but users get errors in between.", "down": "v1", "go": "u>lb", "m": {"Errors": "!site down"}},
+  {"t": "Blue-green", "tag": "idea", "s": "Run v2 fully alongside v1 and test it. Then flip the router in one go, and flip back if anything breaks.", "up": "v1", "add": "lb-v1", "go": ["u>lb", "lb>v2: 100%"], "m": {"Traffic on v2": "100%", "Errors": "+0"}},
+  {"t": "Canary", "tag": "idea", "s": "Safer still: send 5% of users to v2 and watch error rates and latency.", "go": ["u>lb", ["lb>v1: 95%", "lb>v2: 5%"]], "m": {"Traffic on v2": "5%"}},
+  {"t": "Canary looks bad", "tag": "problem", "s": "v2's error rate is 3× higher. Only 5% of users were affected.", "go": "lb>v2!: 500s", "m": {"Errors": "!3× on v2"}},
+  {"t": "Roll back", "tag": "result", "s": "Send everyone back to v1 at once. Fix, then try the canary again.", "down": "v2", "go": ["u>lb", "lb>v1: 100%"], "m": {"Traffic on v2": "0%", "Errors": "+normal"}, "k": "Rolling and canary reduce risk gradually; blue-green gives an instant rollback. Feature flags let you turn code off without redeploying."}
+ ]}
+```
+
 Most outages are caused by changes. A deployment strategy decides how a new version replaces the old one, and therefore how many users a bad release can hurt and how quickly you can undo it.
 
 ## Recreate (big bang)

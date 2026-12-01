@@ -1,3 +1,15 @@
+```flow
+{"title": "Five patterns every API ends up needing",
+ "nodes": {"c": "📱 Client@0,50", "api": "🖥️ API@50,50", "db": "🗄️ Data@100,50"},
+ "steps": [
+  {"t": "Pagination", "tag": "idea", "s": "Never return 10,000 orders at once. Return 20 plus a cursor that says where to continue.", "go": ["c>api: GET /orders?limit=20", "api>db: 20 rows", "api>c: 20 + next_cursor"]},
+  {"t": "Next page", "s": "The cursor encodes the last item seen, so pages stay correct even while new orders arrive.", "go": ["c>api: ?cursor=eyJpZCI6…", "api>c: next 20"]},
+  {"t": "Idempotent POST", "tag": "fix", "s": "The network drops after a payment POST. The client retries with the same `Idempotency-Key` and gets the original result, not a second charge.", "go": ["c>api: POST /pay (key k1)", "api>c!: lost", "c>api: retry (key k1)", "api>c: same result"]},
+  {"t": "Concurrent edits", "tag": "problem", "s": "Two people edit the same address. The second save says `If-Match: v3`, but it's already v4, so the API refuses instead of silently overwriting.", "go": ["c>api: PUT If-Match v3", "api>c!: 412 precondition failed"]},
+  {"t": "Long-running work", "tag": "result", "s": "A report takes minutes. Reply `202 Accepted` with a job URL, and let the client check it or receive a webhook.", "go": ["c>api: POST /reports", "api>c: 202 → /jobs/9", "c>api: GET /jobs/9", "api>c: done ✓"], "k": "Cursors, idempotency keys, ETags and async jobs make an API safe to retry and safe at scale."}
+ ]}
+```
+
 A good API is easy to use correctly, hard to use incorrectly and able to evolve without breaking clients. This lesson covers the design rules and the architectural patterns that come up in interviews.
 
 ## Resource-oriented REST design

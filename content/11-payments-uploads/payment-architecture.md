@@ -1,3 +1,15 @@
+```flow
+{"title": "Checkout to 'paid', inside the system",
+ "nodes": {"app": "📱 Checkout@0,50", "ord": "🧾 Order service@33,8", "pay": "💳 Payment service@33,92", "psp": "🏦 Payment provider@75,92", "wh": "🔔 Webhook handler@100,50", "led": "📒 Ledger@75,8"},
+ "steps": [
+  {"t": "Payment intent", "s": "The order is created and the payment service records an intent for ₹1,299 with an idempotency key.", "go": ["app>ord: place order", "ord>pay: create intent"]},
+  {"t": "Customer pays", "s": "The customer completes card or UPI authentication on the provider's page or SDK.", "go": ["pay>psp: create payment", "app>psp: authenticate"]},
+  {"t": "Webhook", "s": "The provider calls our webhook when the payment succeeds. The signature is verified first.", "go": ["psp>wh: payment.succeeded (signed)", "wh>pay: mark SUCCEEDED"]},
+  {"t": "Ledger + order", "s": "Ledger entries are written and the order is marked paid.", "go": [["pay>led: entries", "pay>ord: paid"]]},
+  {"t": "Reconcile", "tag": "result", "s": "Every night, the provider's settlement report is matched against the ledger. Any mismatch is investigated.", "go": "psp>led: settlement file", "k": "Never trust only the redirect; trust signed webhooks, and reconcile daily."}
+ ]}
+```
+
 Design the payment system for an e-commerce marketplace: customers pay for orders with cards, UPI and wallets via external payment providers; merchants get paid out; refunds and failures are handled correctly. The focus is **correctness first, then availability and scale**.
 
 ## 1. Requirements

@@ -1,3 +1,14 @@
+```flow
+{"title": "Everyone gets the same instance",
+ "nodes": {"a": "🧩 Module A@0,10", "b": "🧩 Module B@0,90", "inst": "☝️ ConfigRegistry@70,50"},
+ "steps": [
+  {"t": "First call creates", "s": "Module A calls `getInstance()`. Nothing exists yet, so the one instance is created.", "go": ["a>inst: getInstance()", "inst>a: new instance"], "note": {"inst": "created"}},
+  {"t": "Later calls reuse", "tag": "idea", "s": "Module B gets the very same object, so both see the same configuration.", "go": ["b>inst: getInstance()", "inst>b: same instance"]},
+  {"t": "Thread safety", "tag": "problem", "s": "Two threads calling at the same moment could create two. Use eager creation, a lock, or the holder idiom.", "go": [["a>inst: getInstance()", "b>inst: getInstance()"]], "note": {"inst": "+created once"}},
+  {"t": "Use sparingly", "tag": "result", "s": "A singleton is a global variable in disguise and is hard to swap out in tests. Prefer creating one instance and injecting it.", "k": "One instance is often right; a global access point usually isn't."}
+ ]}
+```
+
 **Intent:** ensure a class has exactly **one instance** and provide a global point of access to it.
 
 **Family:** creational.

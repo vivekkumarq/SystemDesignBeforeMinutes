@@ -1,3 +1,16 @@
+```flow
+{"title": "Is this username taken?",
+ "metrics": ["Memory", "Database lookups"],
+ "nodes": {"u": "📝 Sign-up form@0,50", "bf": "🌸 Bloom filter@45,8", "ht": "🗂️ Hash set@45,92", "db": "🗄️ Users DB@100,50"},
+ "steps": [
+  {"t": "Hash set", "tag": "idea", "s": "Keep every username in an in-memory hash set. Exact answers, but 100 million names need gigabytes.", "go": ["u>ht: 'riya_k'?", "ht>u: taken"], "m": {"Memory": "!~5 GB"}},
+  {"t": "Bloom filter", "tag": "idea", "s": "A Bloom filter stores a few bits per name. It can say **definitely not taken** for free.", "go": ["u>bf: 'zebra42'?", "bf>u: definitely free"], "m": {"Memory": "+~120 MB", "Database lookups": "0"}},
+  {"t": "Maybe", "s": "For a name it has seen, it says **maybe**. Confirm with the database.", "go": ["u>bf: 'riya_k'?", "bf>u: maybe", "u>db: check", "db>u: taken"], "m": {"Database lookups": "1"}},
+  {"t": "False positive", "tag": "problem", "s": "Sometimes 'maybe' is wrong: the bits were set by other names. The database says it's actually free. Tune size to keep this near 1%.", "go": ["u>bf: 'arjun_99'?", "bf>u: maybe", "u>db: check", "db>u!: actually free"]},
+  {"t": "Trade-off", "tag": "result", "s": "Bloom filter: tiny, fast, never a false 'no', sometimes a false 'maybe', can't delete easily. Hash set: exact, but large.", "k": "Use a Bloom filter to skip expensive lookups for things that definitely aren't there."}
+ ]}
+```
+
 **The short version:** a hash table answers "is X in the set?" exactly, but stores every element. A Bloom filter answers "**definitely not** in the set" or "**probably** in the set" using a tiny fraction of the memory. It can have false positives, but never false negatives.
 
 ## How a Bloom filter works

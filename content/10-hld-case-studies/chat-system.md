@@ -1,3 +1,15 @@
+```flow
+{"title": "One message from Asha to Bilal",
+ "nodes": {"a": "📱 Asha@0,10", "b": "📱 Bilal@0,90", "g1": "🔌 Gateway 1@36,10", "g2": "🔌 Gateway 2@36,90", "ch": "💬 Chat service@70,50", "db": "🗄️ Message store@100,10", "reg": "🟢 Session registry@100,90"},
+ "steps": [
+  {"t": "Always connected", "s": "Each phone keeps a WebSocket open to some gateway server. The registry remembers which gateway each user is on.", "add": "a-g1 b-g2 g2-reg"},
+  {"t": "Send", "s": "Asha's message reaches the chat service, which gives it a sequence number and stores it.", "go": ["a>g1: 'On my way'", "g1>ch", "ch>db: store #5021"]},
+  {"t": "Single tick", "s": "Once it is stored safely, Asha gets her first tick.", "go": ["ch>g1: stored", "g1>a: ✓"]},
+  {"t": "Find Bilal", "s": "The registry says Bilal is connected to gateway 2, so the message is routed there.", "go": ["ch>reg: where is Bilal?", "reg>ch: gateway 2", "ch>g2", "g2>b: 'On my way'"]},
+  {"t": "Delivered", "tag": "result", "s": "Bilal's phone acknowledges, and Asha sees two ticks. If Bilal were offline, a push notification would be sent and the message delivered when he reconnects.", "go": ["b>g2: delivered", "g2>ch", "ch>g1", "g1>a: ✓✓"], "k": "Persistent connections, store-then-forward, per-chat ordering and acknowledgements at every hop."}
+ ]}
+```
+
 Design a chat app like WhatsApp: one-to-one and group messaging, delivered in real time when the recipient is online and stored for later when they're not, with delivery and read receipts.
 
 ## 1. Requirements

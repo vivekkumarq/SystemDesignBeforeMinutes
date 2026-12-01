@@ -5,8 +5,9 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: progress just won't persist */ } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: settings just won't persist */ } },
   };
+  const pad = (n) => String(n).padStart(2, '0');
 
   // ---------- Course index ----------
   const KIND_LABEL = { concept: 'Lesson', qa: 'Q&A + Quiz', tradeoff: 'Trade-off', case: 'Case study', flaw: 'Find the flaw', lab: 'Lab', crisp: '5-min read', pattern: 'Pattern', lld: 'LLD', revision: 'Revision' };
@@ -26,18 +27,29 @@
   const PAL = [0, 1, 2, 3, 5, 6, 4, 7].map((n) => `var(--p${n})`);
   const cc = (i) => PAL[i % PAL.length];
 
-  // ---------- Theme & text size ----------
+  // ---------- Display: theme, font, text size ----------
   const root = document.documentElement;
-  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  $('#themeToggle').onclick = () => {
-    root.dataset.theme = isDark() ? 'light' : 'dark';
-    store.set('sd.theme', root.dataset.theme);
-    if ($('.diagram')) route(); // diagrams are drawn for one theme; redraw them
-  };
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
   let size = store.get('sd.size', 17);
-  const setSize = (d) => { size = Math.min(21, Math.max(14, size + d)); root.style.setProperty('--fs', size + 'px'); store.set('sd.size', size); };
-  $('#sizeUp').onclick = () => setSize(1);
-  $('#sizeDown').onclick = () => setSize(-1);
+  function paintDisplay() {
+    const now = { font: root.dataset.font || 'mono', theme: isDark() ? 'dark' : 'light' };
+    $$('.seg[data-set="font"] button, .seg[data-set="theme"] button').forEach((b) => b.setAttribute('aria-pressed', String(now[b.parentElement.dataset.set] === b.dataset.v)));
+    $('#sizeOut').textContent = size;
+  }
+  function setDisplay(what, v) {
+    if (what === 'size') {
+      size = Math.min(21, Math.max(13, size + +v));
+      root.style.setProperty('--fs', size + 'px');
+      store.set('sd.size', size);
+    } else {
+      root.dataset[what] = v;
+      store.set('sd.' + what, v);
+      if ($('.diagram')) route(); // diagrams are drawn for one theme and font; redraw them
+    }
+    paintDisplay();
+  }
+  $('#themeToggle').onclick = () => setDisplay('theme', isDark() ? 'light' : 'dark');
+  $('#displayMenu').onclick = (e) => { const b = e.target.closest('.seg button'); if (b) setDisplay(b.parentElement.dataset.set, b.dataset.v); };
 
   // ---------- Sidebar ----------
   const nav = $('#nav');
@@ -47,15 +59,16 @@
     COURSE.forEach((ch, i) => {
       if (ch.part !== part) { part = ch.part; html += `<div class="nav-part">${esc(part)}</div>`; }
       html += `<div class="nav-ch${openChapters.has(ch.slug) ? ' open' : ''}" data-ch="${ch.slug}" style="--cc:${cc(i)}">
-        <button type="button" aria-expanded="${openChapters.has(ch.slug)}"><span class="ch-icon">${ch.icon}</span><span class="ch-name">${i + 1}. ${esc(ch.title)}</span><span class="ch-count" data-count="${ch.slug}"></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" aria-expanded="${openChapters.has(ch.slug)}"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span class="ch-icon">${ch.icon}</span><span class="ch-name"><small>${pad(i + 1)}</small>${esc(ch.title)}</span><span class="ch-count" data-count="${ch.slug}"></span></button>
         <ul>${ch.lessons.map((l) => `<li><a href="#/l/${l.id}" data-id="${l.id}"><span class="dot"></span><span>${esc(l.title)}</span></a></li>`).join('')}</ul>
       </div>`;
     });
     nav.innerHTML = html;
+    $('#sideTotal').textContent = `${LESSONS.length} lessons`;
     nav.onclick = (e) => {
       const b = e.target.closest('.nav-ch > button');
       if (b) toggleChapter(b.parentElement.dataset.ch);
-      if (e.target.closest('a')) document.body.classList.remove('nav-open');
+      if (e.target.closest('a')) closeNav();
     };
   }
   function toggleChapter(slug, force) {
@@ -67,10 +80,8 @@
     store.set('sd.open', [...openChapters]);
   }
   function paintProgress() {
-    const p = pct(done.size, LESSONS.length);
-    $('#sideRing').style.setProperty('--p', p);
-    $('#sidePct').textContent = p + '%';
-    $('#sideCount').textContent = `${done.size} of ${LESSONS.length} lessons done`;
+    $('#sideCount').textContent = `${done.size} / ${LESSONS.length}`;
+    $('#sideBar').style.width = pct(done.size, LESSONS.length) + '%';
     $$('a[data-id]', nav).forEach((a) => a.firstElementChild.classList.toggle('done', done.has(a.dataset.id)));
     COURSE.forEach((ch) => { nav.querySelector(`[data-count="${ch.slug}"]`).textContent = `${chDone(ch)}/${ch.lessons.length}`; });
   }
@@ -82,8 +93,9 @@
     toggleChapter(a.closest('.nav-ch').dataset.ch, true);
     a.scrollIntoView({ block: 'nearest' });
   }
+  const closeNav = () => { document.body.classList.remove('nav-open'); $('#menuToggle').setAttribute('aria-expanded', 'false'); };
   $('#menuToggle').onclick = () => { const o = document.body.classList.toggle('nav-open'); $('#menuToggle').setAttribute('aria-expanded', o); };
-  $('#scrim').onclick = () => document.body.classList.remove('nav-open');
+  $('#scrim').onclick = closeNav;
   $('#resetProgress').onclick = () => {
     if (!done.size) return;
     const btn = $('#resetProgress');
@@ -101,6 +113,7 @@
   const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const words = (md) => md.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).length;
 
+  // ---------- Diagrams (Mermaid) with a step-through mode ----------
   let mermaidP = null;
   async function drawDiagrams(el) {
     const blocks = $$('pre > code.language-mermaid', el);
@@ -109,12 +122,62 @@
     try {
       mermaidP ??= import('https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs').then((m) => m.default);
       const mermaid = await mermaidP;
-      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'neutral', fontFamily: 'Inter, sans-serif', flowchart: { curve: 'basis' } });
+      const font = getComputedStyle(document.body).fontFamily;
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'neutral', fontFamily: font, flowchart: { curve: 'basis' } });
       for (const [i, [d, src]] of nodes.entries()) {
-        try { d.innerHTML = (await mermaid.render(`mmd${Date.now()}${i}`, src)).svg; d.classList.remove('loading'); }
+        try { d.innerHTML = (await mermaid.render(`mmd${Date.now()}${i}`, src)).svg; d.classList.remove('loading'); stepper(d); }
         catch { d.textContent = 'This diagram could not be drawn.'; }
       }
     } catch { nodes.forEach(([d, src]) => { d.innerHTML = `<pre>${esc(src)}</pre>`; }); }
+  }
+
+  // Sequence diagrams step message by message; flowcharts step edge by edge. Everything later is faded out.
+  function stepper(d) {
+    const svg = $('svg', d);
+    const msgs = $$('.messageText', svg), lines = $$('.messageLine0, .messageLine1', svg);
+    let items, all;
+    if (msgs.length >= 3 && msgs.length === lines.length) {
+      items = msgs.map((t, k) => ({ els: [t, lines[k]], cap: t.textContent.trim() }));
+      all = [...msgs, ...lines];
+    } else {
+      const edges = $$('path.flowchart-link', svg);
+      if (edges.length < 3) return;
+      const labels = $$('.edgeLabels > .edgeLabel', svg);
+      const nodeEls = $$('g.node', svg);
+      const node = (name) => nodeEls.find((n) => n.id.startsWith(`flowchart-${name}-`));
+      items = edges.map((e, k) => {
+        const a = node((e.getAttribute('class').match(/\bLS-(\S+)/) || [])[1]), b = node((e.getAttribute('class').match(/\bLE-(\S+)/) || [])[1]);
+        const lab = labels.length === edges.length ? labels[k] : null;
+        const name = (n) => (n ? n.textContent.trim() : '?');
+        return { els: [e, lab, a, b].filter(Boolean), cap: `${name(a)} → ${name(b)}${lab && lab.textContent.trim() ? ' · ' + lab.textContent.trim() : ''}`, ends: [a, b].filter(Boolean) };
+      });
+      all = [...edges, ...labels, ...nodeEls];
+    }
+    let k = -1;
+    const bar = document.createElement('div');
+    bar.className = 'dg-bar';
+    d.append(bar);
+    const paint = () => {
+      if (k < 0) {
+        d.classList.remove('stepping');
+        all.forEach((x) => x.classList.remove('st-later', 'st-cur'));
+        bar.innerHTML = `<button type="button" data-d="start">▶ Step through <small>${items.length} steps</small></button>`;
+        return;
+      }
+      d.classList.add('stepping');
+      const seen = new Set(items.slice(0, k + 1).flatMap((it) => it.els));
+      all.forEach((x) => { x.classList.toggle('st-later', !seen.has(x)); x.classList.remove('st-cur'); });
+      items[k].els.forEach((x) => x.classList.add('st-cur'));
+      bar.innerHTML = `<button type="button" data-d="-1" aria-label="Previous step"${k ? '' : ' disabled'}>‹</button><span class="dg-cap"><b>${k + 1}/${items.length}</b> ${esc(items[k].cap)}</span><button type="button" data-d="1" aria-label="Next step">${k < items.length - 1 ? '›' : '↺'}</button><button type="button" data-d="x" aria-label="Show the whole diagram">✕</button>`;
+    };
+    d.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      const act = b ? b.dataset.d : (k >= 0 && e.target.closest('svg') ? '1' : null);
+      if (!act) return;
+      k = act === 'start' ? 0 : act === 'x' ? -1 : act === '1' ? (k + 1) % items.length : Math.max(0, k - 1);
+      paint();
+    });
+    paint();
   }
 
   function enhance(el) {
@@ -135,6 +198,11 @@
     });
     // Tables scroll sideways on phones instead of breaking the page.
     $$('table', el).forEach((t) => { const w = document.createElement('div'); w.className = 'table-wrap'; t.replaceWith(w); w.append(t); });
+    // Walkthroughs: ```flow {...}
+    $$('pre > code.language-flow', el).forEach((c) => {
+      try { c.parentElement.replaceWith(Flow.mount(Flow.parse(c.textContent))); }
+      catch (err) { c.parentElement.insertAdjacentHTML('beforebegin', `<p class="missing">Walkthrough error: ${esc(err.message)}</p>`); }
+    });
     // Quizzes: ```quiz [{ "q", "options", "answer", "why" }]
     $$('pre > code.language-quiz', el).forEach((c) => {
       let qs; try { qs = JSON.parse(c.textContent); } catch { return; }
@@ -143,7 +211,7 @@
       let right = 0, answered = 0;
       box.innerHTML = `<div class="quiz-head"><b>Quick quiz</b><span class="quiz-score">${qs.length} questions</span></div>` + qs.map((q, i) => `
         <div class="qz" data-i="${i}"><p class="q">${i + 1}. ${marked.parseInline(q.q)}</p>
-        <div class="opts">${q.options.map((o, j) => `<button type="button" class="opt" data-j="${j}">${marked.parseInline(o)}</button>`).join('')}</div></div>`).join('');
+        <div class="opts">${q.options.map((o, j) => `<button type="button" class="opt" data-j="${j}"><i>${'ABCDEFG'[j]}</i>${marked.parseInline(o)}</button>`).join('')}</div></div>`).join('');
       box.onclick = (e) => {
         const b = e.target.closest('button.opt'); if (!b) return;
         const qz = b.closest('.qz'), q = qs[qz.dataset.i], j = +b.dataset.j;
@@ -189,25 +257,41 @@
   const view = $('#view');
   const icon = { arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>', check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>' };
 
+  const DEMO = {
+    title: 'What happens when you tap “Place order”',
+    metrics: ['Time so far'],
+    nodes: { u: '📱 You@4,52', lb: '⚖️ Load balancer@33,52', a: '🖥️ App server@62,22', c: '⚡ Cache@95,22', d: '🗄️ Database@95,82', q: '📨 Queue@62,82' },
+    steps: [
+      { t: 'Tap', s: 'Your phone sends the order to the nearest data centre.', go: 'u>lb: POST /order', m: { 'Time so far': '30 ms' } },
+      { t: 'Route', s: 'The load balancer picks a healthy app server.', go: ['u>lb: POST /order', 'lb>a'], m: { 'Time so far': '32 ms' } },
+      { t: 'Cache', s: 'Prices come from memory: about one millisecond.', go: ['a>c: price?', 'c>a: hit · 1 ms'], m: { 'Time so far': '+35 ms' } },
+      { t: 'Save', s: 'The order itself must survive a crash, so it goes to the database.', go: ['a>d: INSERT', 'd>a: saved'], m: { 'Time so far': '60 ms' } },
+      { t: 'Queue', s: 'SMS, rider search and receipts wait in a queue, not on you.', go: 'a>q: order.placed', m: { 'Time so far': '62 ms' } },
+      { t: 'Reply', s: '“Order placed” appears in well under a second.', go: ['a>lb: 201 Created', 'lb>u'], m: { 'Time so far': '+95 ms' } },
+    ],
+  };
+
   function home() {
     const last = byId.get(store.get('sd.last', ''));
     const next = last || LESSONS.find((l) => !done.has(l.id)) || LESSONS[0];
-    let html = `<section class="hero"><i class="orb a"></i><i class="orb b"></i><i class="orb c"></i>
-      <span class="eyebrow">✦ Complete course · ${COURSE.length} chapters</span>
-      <h1>System design, <span>explained</span> the way you'd explain it in an interview.</h1>
-      <p>From latency numbers to a full payment system. Every idea is in plain language, with real-life examples, animated diagrams, trade-offs, interview angles and a quiz at the end of each chapter.</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#/l/${next.id}">${last ? 'Continue: ' + esc(next.title) : done.size ? 'Pick up where you left off' : 'Start the course'} ${icon.arrow}</a>
-        <a class="btn" href="#/c/17-revision">Interview tomorrow? Revise</a>
+    let html = `<section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">✦ ${LESSONS.length} lessons · ${COURSE.length} chapters · free</span>
+        <h1>System design you can <span>watch happen</span>.</h1>
+        <p>Click through each idea one step at a time: requests travel, servers fail, caches answer. Every lesson is in plain language, with real-life examples, interview angles and a quiz.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#/l/${next.id}">${last ? 'Continue: ' + esc(next.title) : done.size ? 'Pick up where you left off' : 'Start the course'} ${icon.arrow}</a>
+          <a class="btn" href="#/c/17-revision">Interview tomorrow? Revise</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>${LESSONS.length}</b><small>lessons</small></div>
+          <div class="stat"><b>${LESSONS.filter((l) => ['case', 'crisp', 'lld'].includes(l.kind)).length}</b><small>case studies</small></div>
+          <div class="stat"><b>${pct(done.size, LESSONS.length)}%</b><small>your progress</small></div>
+        </div>
       </div>
-      <div class="stats">
-        <div class="stat"><b>${LESSONS.length}</b><small>lessons</small></div>
-        <div class="stat"><b>${LESSONS.filter((l) => ['case', 'crisp', 'lld'].includes(l.kind)).length}</b><small>case studies</small></div>
-        <div class="stat"><b>${done.size}</b><small>done so far</small></div>
-        <div class="stat"><b>${pct(done.size, LESSONS.length)}%</b><small>complete</small></div>
-      </div>
+      <div class="hero-demo" id="heroDemo"></div>
     </section>
-    <div class="features">${[['🌍', 'Real-life examples', 'Every idea tied to apps you use: Swiggy, UPI, Netflix, WhatsApp.', 1], ['🔀', 'Animated diagrams', 'Watch requests flow through each architecture.', 2], ['🎯', 'Interview angles', 'What to say, and the traps interviewers set.', 4], ['🧠', 'Quizzes & flashcards', 'Check yourself at the end of every chapter.', 5]]
+    <div class="features">${[['▶', 'Step-by-step walkthroughs', 'Press Next and watch each request move through the system.', 0], ['🔀', 'Clickable diagrams', 'Every diagram can be stepped through, one arrow at a time.', 2], ['🌍', 'Real-life examples', 'Swiggy, UPI, IRCTC, Netflix, WhatsApp: ideas you already use.', 1], ['🎯', 'Interview ready', 'What to say, the traps, and a quiz at the end of each chapter.', 4]]
       .map(([i, b, t, c]) => `<div class="feature" style="--cc:${cc(c)}"><i>${i}</i><div><b>${b}</b><small>${t}</small></div></div>`).join('')}</div>`;
     let part = '';
     COURSE.forEach((ch, i) => {
@@ -219,12 +303,12 @@
       }
       const d = chDone(ch), p = pct(d, ch.lessons.length);
       html += `<a class="card" href="#/c/${ch.slug}" style="--cc:${cc(i)}">
-        <div class="card-top"><span class="ch-icon">${ch.icon}</span><span class="num">Chapter ${String(i + 1).padStart(2, '0')}</span></div>
+        <div class="card-top"><span class="ch-icon">${ch.icon}</span><span class="num">${pad(i + 1)}</span><span class="card-count">${ch.lessons.length} lessons</span></div>
         <h3>${esc(ch.title)}</h3><p>${esc(ch.blurb)}</p>
-        <div class="bar"><i style="width:${p}%"></i></div>
-        <div class="card-foot"><span>${ch.lessons.length} lessons</span><span>${p ? p + '% done' : 'Not started'}</span></div></a>`;
+        <div class="card-foot"><div class="bar"><i style="width:${p}%"></i></div><span>${p ? p + '%' : 'Start'}</span></div></a>`;
     });
     view.innerHTML = html + '</div>';
+    $('#heroDemo').append(Flow.mount(Flow.parse(DEMO), { compact: true, auto: true }));
     document.title = 'SystemDesignBeforeMinutes — System Design, Explained';
     markActive(null);
   }
@@ -235,10 +319,10 @@
     const i = COURSE.indexOf(ch), d = chDone(ch);
     const next = ch.lessons.find((l) => !done.has(l.id)) || ch.lessons[0];
     view.innerHTML = `<div class="crumbs"><a href="#/">Home</a><span>/</span><span>${esc(ch.part)}</span></div>
-      <section class="ch-hero" style="--cc:${cc(i)}" data-icon="${ch.icon}"><span class="tag">Chapter ${i + 1} · ${ch.lessons.length} lessons</span><h1><span class="ic">${ch.icon}</span> ${esc(ch.title)}</h1><p>${esc(ch.blurb)}</p>
-      <div class="bar" style="max-width:360px;margin-bottom:16px"><i style="width:${pct(d, ch.lessons.length)}%"></i></div>
+      <section class="ch-hero" style="--cc:${cc(i)}" data-icon="${ch.icon}"><span class="tag">Chapter ${pad(i + 1)} · ${ch.lessons.length} lessons</span><h1><span class="ic">${ch.icon}</span> ${esc(ch.title)}</h1><p>${esc(ch.blurb)}</p>
+      <div class="ch-prog"><div class="bar"><i style="width:${pct(d, ch.lessons.length)}%"></i></div><span>${d} of ${ch.lessons.length} done</span></div>
       <a class="btn primary" href="#/l/${next.id}">${d ? 'Continue' : 'Start chapter'} ${icon.arrow}</a></section>
-      <ol class="lesson-list" style="--cc:${cc(i)}">${ch.lessons.map((l, k) => `<li><a href="#/l/${l.id}"><span class="dot${done.has(l.id) ? ' done' : ''}"></span><span class="idx">${String(k + 1).padStart(2, '0')}</span><span class="t">${esc(l.title)}</span><span class="tag ${l.kind}">${KIND_LABEL[l.kind]}</span></a></li>`).join('')}</ol>`;
+      <ol class="lesson-list" style="--cc:${cc(i)}">${ch.lessons.map((l, k) => `<li><a href="#/l/${l.id}"><span class="dot${done.has(l.id) ? ' done' : ''}"></span><span class="idx">${pad(k + 1)}</span><span class="t">${esc(l.title)}</span><span class="tag ${l.kind}">${KIND_LABEL[l.kind]}</span></a></li>`).join('')}</ol>`;
     document.title = `${ch.title} — SystemDesignBeforeMinutes`;
     markActive(null);
     toggleChapter(slug, true);
@@ -252,13 +336,15 @@
     const prev = LESSONS[l.n - 1], next = LESSONS[l.n + 1];
     document.title = `${l.title} — SystemDesignBeforeMinutes`;
     markActive(id);
-    view.innerHTML = `<div class="lesson-wrap" style="--cc:${cc(l.ci)}"><article>
-      <header class="lesson-head" data-icon="${l.ch.icon}"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/c/${l.ch.slug}">${l.ci + 1}. ${esc(l.ch.title)}</a></div><h1>${esc(l.title)}</h1><div class="meta" id="meta"><span class="tag ${l.kind}">${KIND_LABEL[l.kind]}</span><span>Lesson ${l.li + 1} of ${l.ch.lessons.length}</span></div></header>
+    view.innerHTML = `<div class="lesson" style="--cc:${cc(l.ci)}">
+      <header class="lesson-head" data-icon="${l.ch.icon}"><div class="crumbs"><a href="#/c/${l.ch.slug}">${pad(l.ci + 1)}. ${esc(l.ch.title)}</a><span>/</span><span>Lesson ${l.li + 1} of ${l.ch.lessons.length}</span></div><h1>${esc(l.title)}</h1><div class="meta" id="meta"><span class="tag ${l.kind}">${KIND_LABEL[l.kind]}</span></div></header>
+      <div id="heroFlow"></div>
+      <div class="lesson-wrap"><article>
       <div class="prose" id="prose"><div class="skeleton" style="width:90%"></div><div class="skeleton"></div><div class="skeleton" style="width:70%"></div></div>
       <div class="complete-box"><p>${done.has(id) ? 'You have finished this lesson.' : 'Finished reading? Mark it to track your progress.'}</p>
         <button type="button" class="btn ${done.has(id) ? 'done' : 'primary'}" id="markDone">${done.has(id) ? icon.check + ' Completed' : 'Mark as complete'}</button></div>
       <nav class="pager">${prev ? `<a class="prev" href="#/l/${prev.id}"><small>← Previous</small><b>${esc(prev.title)}</b></a>` : ''}${next ? `<a class="next" href="#/l/${next.id}"><small>Next →</small><b>${esc(next.title)}</b></a>` : ''}</nav>
-    </article><aside class="toc" id="toc"></aside></div>`;
+    </article><aside class="toc" id="toc"></aside></div></div>`;
     $('#markDone').onclick = () => {
       done.has(id) ? done.delete(id) : done.add(id);
       saveDone();
@@ -278,15 +364,21 @@
     }
     prose.innerHTML = marked.parse(md);
     enhance(prose);
-    $('#meta').insertAdjacentHTML('beforeend', `<span>≈ ${Math.max(1, Math.round(words(md) / 220))} min read</span>`);
+    // The first walkthrough is the lesson's centrepiece: lift it above the text, full width.
+    const flow = $('.flow', prose);
+    if (flow) $('#heroFlow').append(flow);
+    $('#meta').insertAdjacentHTML('beforeend', `<span>⏱ ${Math.max(1, Math.round(words(md) / 220))} min read</span>${flow ? `<span>▶ ${flow.flow.steps}-step walkthrough</span>` : ''}${$('.diagram', prose) ? `<span>🔀 ${$$('.diagram', prose).length} diagram${$$('.diagram', prose).length > 1 ? 's' : ''}</span>` : ''}`);
     const hs = $$('h2', prose);
     const toc = $('#toc');
     if (hs.length > 1) {
-      toc.innerHTML = '<b>On this page</b>' + hs.map((h) => `<a href="#${h.id}" data-to="${h.id}">${esc(h.textContent)}</a>`).join('');
+      toc.innerHTML = '<b>In this lesson</b>' + hs.map((h, k) => `<a href="#${h.id}" data-to="${h.id}"><i>${pad(k + 1)}</i><span>${esc(h.textContent)}</span></a>`).join('');
       toc.onclick = (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.to).scrollIntoView({ behavior: 'smooth' }); };
       tocObserver?.disconnect();
+      const links = $$('a', toc);
       tocObserver = new IntersectionObserver((es) => es.forEach((en) => {
-        if (en.isIntersecting) { $$('a', toc).forEach((a) => a.classList.toggle('on', a.dataset.to === en.target.id)); }
+        if (!en.isIntersecting) return;
+        const at = links.findIndex((a) => a.dataset.to === en.target.id);
+        links.forEach((a, k) => { a.classList.toggle('on', k === at); if (k < at) a.classList.add('seen'); });
       }), { rootMargin: '-80px 0px -70% 0px' });
       hs.forEach((h) => tocObserver.observe(h));
     }
@@ -309,10 +401,10 @@
     $('#readProgress').style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
   }, { passive: true });
 
-  // ---------- Search ----------
-  const input = $('#search'), results = $('#searchResults');
+  // ---------- Search palette ----------
+  const palette = $('#palette'), input = $('#search'), results = $('#searchResults');
   let index = null, sel = -1;
-  const plain = (md) => md.replace(/\]\([^)]*\)/g, ']').replace(/```(quiz|cards)[\s\S]*?```/g, ' ').replace(/```mermaid[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[#>*_`|\[\]()!-]+/g, ' ').replace(/\s+/g, ' ');
+  const plain = (md) => md.replace(/\]\([^)]*\)/g, ']').replace(/```(quiz|cards|flow|mermaid)[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[#>*_`|\[\]()!-]+/g, ' ').replace(/\s+/g, ' ');
   function buildIndex() {
     index ??= Promise.all(LESSONS.map(async (l) => {
       const md = (await loadMd(l.id)) || '';
@@ -323,13 +415,18 @@
   }
   function highlight(s, terms) {
     let out = esc(s);
-    terms.forEach((t) => { out = out.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark>$1</mark>'); });
+    terms.forEach((t) => { out = out.replace(new RegExp(`(${esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark>$1</mark>'); });
     return out;
+  }
+  function suggestions() {
+    const last = byId.get(store.get('sd.last', ''));
+    results.innerHTML = `<div class="sr-group">Jump to</div>` + (last ? `<a class="sr-item" role="option" href="#/l/${last.id}"><b>↩ Continue: ${esc(last.title)}</b><small>${pad(last.ci + 1)}. ${esc(last.ch.title)}</small></a>` : '')
+      + COURSE.map((ch, i) => `<a class="sr-item ch" role="option" href="#/c/${ch.slug}" style="--cc:${cc(i)}"><b><span class="ch-icon">${ch.icon}</span>${esc(ch.title)}</b><small>Chapter ${pad(i + 1)} · ${ch.lessons.length} lessons</small></a>`).join('');
+    sel = -1;
   }
   async function search() {
     const q = input.value.trim().toLowerCase();
-    if (q.length < 2) { results.hidden = true; return; }
-    results.hidden = false;
+    if (q.length < 2) return suggestions();
     if (!index) results.innerHTML = '<div class="sr-empty">Building the search index…</div>';
     const docs = await buildIndex();
     if (input.value.trim().toLowerCase() !== q) return;
@@ -342,17 +439,26 @@
         score += (inTitle ? 10 : 0) + (inCh ? 3 : 0) + (inText ? 1 : 0);
       }
       return { d, score };
-    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 12);
+    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 14);
     sel = -1;
-    results.innerHTML = hits.length ? hits.map(({ d }, i) => {
+    results.innerHTML = hits.length ? `<div class="sr-group">${hits.length === 14 ? 'Top matches' : hits.length + ' match' + (hits.length > 1 ? 'es' : '')}</div>` + hits.map(({ d }) => {
       const at = d.low.indexOf(terms[0]);
       const snip = at >= 0 ? (at > 60 ? '…' : '') + d.text.slice(Math.max(0, at - 60), at + 120) + '…' : '';
-      return `<a class="sr-item" role="option" href="#/l/${d.l.id}" data-i="${i}"><b>${highlight(d.l.title, terms)}</b><small>${d.l.ci + 1}. ${esc(d.l.ch.title)}</small>${snip ? `<p>${highlight(snip, terms)}</p>` : ''}</a>`;
+      return `<a class="sr-item" role="option" href="#/l/${d.l.id}"><b>${highlight(d.l.title, terms)}</b><small>${pad(d.l.ci + 1)}. ${esc(d.l.ch.title)} · ${KIND_LABEL[d.l.kind]}</small>${snip ? `<p>${highlight(snip, terms)}</p>` : ''}</a>`;
     }).join('') : `<div class="sr-empty">No lesson mentions “${esc(q)}”.</div>`;
   }
+  function openSearch() {
+    if (palette.open) return input.select();
+    palette.showModal();
+    input.value = '';
+    suggestions();
+    input.focus();
+    buildIndex();
+  }
+  const closeSearch = () => palette.open && palette.close();
+  $('#searchOpen').onclick = openSearch;
   let t;
   input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(search, 120); });
-  input.addEventListener('focus', () => { buildIndex(); if (input.value.trim().length > 1) results.hidden = false; });
   input.addEventListener('keydown', (e) => {
     const items = $$('.sr-item', results);
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -363,26 +469,33 @@
       items[sel].scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       const it = items[Math.max(0, sel)];
-      if (it) { location.hash = it.getAttribute('href'); closeSearch(); }
-    } else if (e.key === 'Escape') { closeSearch(); input.blur(); }
+      if (it) { e.preventDefault(); location.hash = it.getAttribute('href'); closeSearch(); }
+    }
   });
   results.addEventListener('click', (e) => { if (e.target.closest('.sr-item')) closeSearch(); });
-  function closeSearch() { results.hidden = true; input.value = ''; }
-  document.addEventListener('click', (e) => { if (!e.target.closest('.search-wrap')) results.hidden = true; });
+  palette.addEventListener('click', (e) => { if (e.target === palette) closeSearch(); }); // click on the backdrop
 
   // ---------- Keyboard ----------
   document.addEventListener('keydown', (e) => {
-    const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); input.focus(); input.select(); return; }
-    if (typing || e.altKey || e.ctrlKey || e.metaKey) return;
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); openSearch(); return; }
+    if (typing || e.altKey || e.ctrlKey || e.metaKey || palette.open) return;
     const m = location.hash.match(/^#\/l\/(.+)$/);
     const l = m && byId.get(m[1]);
     if (!l) return;
-    if (e.key === 'ArrowRight' && LESSONS[l.n + 1]) location.hash = `#/l/${LESSONS[l.n + 1].id}`;
-    if (e.key === 'ArrowLeft' && LESSONS[l.n - 1]) location.hash = `#/l/${LESSONS[l.n - 1].id}`;
+    const go = (d) => { const to = LESSONS[l.n + d]; if (to) location.hash = `#/l/${to.id}`; };
+    const hero = $('#heroFlow .flow');
+    if (e.key === ']') go(1);
+    else if (e.key === '[') go(-1);
+    else if (hero && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.shiftKey) {
+      const f = hero.flow, d = e.key === 'ArrowRight' ? 1 : -1;
+      if (f.step + d >= 0 && f.step + d < f.steps) { e.preventDefault(); f.show(f.step + d); }
+    } else if (e.key === 'ArrowRight') go(1);
+    else if (e.key === 'ArrowLeft') go(-1);
   });
 
   buildNav();
   paintProgress();
+  paintDisplay();
   route();
 })();

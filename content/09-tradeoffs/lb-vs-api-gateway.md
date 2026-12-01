@@ -1,3 +1,15 @@
+```flow
+{"title": "Gateway decides what, load balancer decides where",
+ "nodes": {"u": "📱 Clients@0,50", "gw": "🚪 API gateway@33,50", "lb1": "⚖️ Orders LB@66,10", "lb2": "⚖️ Users LB@66,90", "o": "🖥️ Orders ×3@100,10", "us": "🖥️ Users ×3@100,90"},
+ "steps": [
+  {"t": "Gateway checks", "tag": "idea", "s": "The API gateway is the front door for API concerns: authentication, rate limits, request shaping, versioning.", "go": "u>gw: GET /orders + token", "note": {"gw": "auth ✓ · quota ✓"}},
+  {"t": "Route by path", "s": "It routes `/orders/...` to the orders service.", "go": "gw>lb1: /orders"},
+  {"t": "Balance instances", "tag": "idea", "s": "The load balancer then picks one healthy instance of that service. It knows nothing about users or tokens.", "go": "lb1>o: instance 2"},
+  {"t": "Another path", "s": "`/users/...` goes to a different service behind its own balancer.", "go": ["u>gw: GET /users/me", "gw>lb2", "lb2>us: instance 1"]},
+  {"t": "Bad client", "tag": "result", "s": "A client over its quota is stopped at the gateway, before any service spends effort on it.", "go": ["u>gw: request #101", "gw>u!: 429 quota exceeded"], "k": "Gateway = API policy and routing by meaning. Load balancer = spreading traffic across copies. Big systems use both."}
+ ]}
+```
+
 **The short version:** a load balancer spreads traffic across instances of a service. An API gateway is the front door to many services and handles API concerns such as authentication, rate limiting and routing. Large systems use both, usually gateway behind or alongside load balancers.
 
 ## Side by side

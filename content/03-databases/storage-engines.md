@@ -1,3 +1,16 @@
+```flow
+{"title": "One write, two storage engines",
+ "metrics": ["Write cost", "Read cost"],
+ "nodes": {"app": "✏️ Write k=7@0,50", "bt": "🌳 B-tree page@45,10", "disk": "💽 Data file@100,10", "mem": "🧮 Memtable@45,90", "sst": "📦 Sorted files@100,90"},
+ "steps": [
+  {"t": "B-tree: find the page", "tag": "idea", "s": "A B-tree keeps data in fixed-size pages, sorted. To write, find the page that holds key 7.", "go": "app>bt: UPDATE k=7"},
+  {"t": "Update in place", "s": "Change that page on disk. Random writes are slower, but reads always follow one short path.", "go": "bt>disk: rewrite page", "m": {"Write cost": "random I/O", "Read cost": "+one tree walk"}},
+  {"t": "LSM: write to memory", "tag": "idea", "s": "An LSM tree appends the write to a log and a sorted in-memory table. Very fast.", "go": "app>mem: put k=7", "m": {"Write cost": "+append only"}},
+  {"t": "Flush", "s": "When the memtable fills up, it is written out as a new sorted, immutable file.", "go": "mem>sst: flush"},
+  {"t": "Compaction", "tag": "result", "s": "Background jobs merge files and drop old versions. Reads may check several files, so engines add Bloom filters.", "note": {"sst": "merging"}, "m": {"Read cost": "!several files"}, "k": "B-tree (PostgreSQL, MySQL) favours reads. LSM (Cassandra, RocksDB) favours heavy writes."}
+ ]}
+```
+
 Underneath every database is a storage engine that decides how bytes are laid out on disk. Two designs dominate: **B-trees**, which update data in place, and **LSM trees**, which only ever append. The choice explains why some databases excel at reads and others at writes.
 
 ## Why disk layout matters

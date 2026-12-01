@@ -1,3 +1,16 @@
+```flow
+{"title": "Money in a cache, and other trading flaws",
+ "metrics": ["Available funds"],
+ "nodes": {"u": "📱 Trader@0,50", "api": "🖥️ Order API@35,50", "redis": "⚡ Redis@70,0", "db": "🗄️ Ledger DB@70,100", "ex": "🏛️ Exchange@100,50"},
+ "steps": [
+  {"t": "Cache as truth", "tag": "problem", "s": "**Flaw 1:** balances live in Redis and sync to the database nightly. A failover or eviction loses real money state.", "go": ["u>api: buy ₹10,000", "api>redis: balance?"], "note": {"redis": "!synced nightly"}, "m": {"Available funds": "₹10,000"}},
+  {"t": "Two orders, one balance", "tag": "problem", "s": "**Flaw 2:** two orders both see ₹10,000 available and both are sent. The trader spends ₹20,000.", "go": [["u>api: buy ₹10,000", "u>api: buy ₹10,000"]], "m": {"Available funds": "!−₹10,000"}},
+  {"t": "Reserve in the database", "tag": "fix", "s": "The database is the source of truth. Funds are reserved atomically: the second order is rejected.", "cut": "api-redis", "go": [["api>db: reserve ₹10,000", "api>db: reserve ₹10,000"], ["db>api: ok", "db>api!: insufficient"]], "m": {"Available funds": "+₹0"}},
+  {"t": "Record before sending", "tag": "fix", "s": "**Flaw 3:** write the order as PENDING first, then send it to the exchange, so a crash never leaves an unrecorded live order.", "go": ["api>db: order PENDING", "api>ex: place (client id o-55)", "ex>api: accepted", "api>db: OPEN"]},
+  {"t": "Timeout ≠ failure", "tag": "result", "s": "**Flaw 4:** a timeout means 'unknown'. Ask the exchange for o-55's status instead of telling the trader it failed.", "go": ["api>ex: status of o-55?", "ex>api: filled"], "k": "Durable source of truth, atomic reservations, record-then-send, and status checks on timeouts."}
+ ]}
+```
+
 This is a proposed design for a retail stock-trading app. Users place market and limit orders, see live prices, and track their holdings. **Correctness and fairness are critical**; peak load at market open is ~200,000 orders per minute. Find the problems first.
 
 > [!REAL] 9:15 a.m. on the NSE

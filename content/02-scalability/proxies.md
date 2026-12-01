@@ -1,3 +1,15 @@
+```flow
+{"title": "Forward proxy vs reverse proxy",
+ "nodes": {"e1": "💻 Laptop 1@0,12", "e2": "💻 Laptop 2@0,88", "fp": "🛡️ Forward proxy@25,50", "net": "🌐 Internet@52,8", "rp": "🔁 Reverse proxy@78,50", "s1": "🖥️ Server 1@100,12", "s2": "🖥️ Server 2@100,88"},
+ "steps": [
+  {"t": "Office goes out", "tag": "idea", "s": "In an office, every laptop's web traffic goes through a **forward proxy**. Websites see the proxy, not the laptop.", "go": ["e1>fp: GET news.com", "fp>net"]},
+  {"t": "Policy", "s": "The forward proxy can block sites, scan downloads and log usage. It works **for the clients**.", "go": ["e2>fp: blocked site", "fp>e2!: denied by policy"]},
+  {"t": "Reaching a website", "s": "On the other side, the website's traffic arrives at a **reverse proxy** first.", "go": ["net>rp: GET /"]},
+  {"t": "Pick a server", "s": "It chooses a backend, so the servers' addresses stay hidden from the internet.", "go": ["net>rp", ["rp>s1", "rp>s2"]]},
+  {"t": "Cache + TLS", "tag": "result", "s": "It can also handle HTTPS and serve cached pages without bothering the servers. It works **for the servers**.", "go": ["net>rp: GET /logo.png", "rp>net: cached"], "note": {"rp": "cache hit"}, "k": "Forward proxy sits in front of clients. Reverse proxy sits in front of servers. Nginx is the classic reverse proxy."}
+ ]}
+```
+
 A proxy is a server that sits between a client and a destination and forwards traffic on someone's behalf. The only real difference between the two kinds is **whose side it is on**.
 
 ## Forward proxy: acts for the client

@@ -1,3 +1,14 @@
+```flow
+{"title": "Why a late packet is thrown away",
+ "nodes": {"you": "🎥 You@0,50", "sfu": "🔀 Media server@45,50", "p1": "👩 Colleague 1@100,8", "p2": "🧑 Colleague 2@100,92"},
+ "steps": [
+  {"t": "Send once", "s": "You send one video stream to a media server, which forwards it to everyone else.", "go": ["you>sfu: video", ["sfu>p1", "sfu>p2"]]},
+  {"t": "A packet is lost", "tag": "problem", "s": "One packet goes missing. Resending it would arrive too late to be useful.", "go": "sfu>p1!: packet 812 lost"},
+  {"t": "Skip it", "tag": "idea", "s": "Over UDP, the receiver conceals the gap and moves on. A tiny glitch beats a frozen picture.", "note": {"p1": "glitch, no freeze"}},
+  {"t": "Slow connection", "tag": "result", "s": "Colleague 2 is on weak Wi-Fi, so the server forwards a lower-quality layer to them only.", "go": [["sfu>p1: 720p", "sfu>p2: 180p"]], "k": "Real-time media prefers fresh over complete: UDP, forwarding servers and per-viewer quality."}
+ ]}
+```
+
 **In one line:** real-time media travels over UDP, where a late packet is simply skipped rather than retransmitted; the system adds a little redundancy, adapts the video quality to the network, smooths jitter with a short buffer, and routes media through nearby servers that forward (not re-encode) each stream.
 
 > [!REAL] Live TV vs a recorded show

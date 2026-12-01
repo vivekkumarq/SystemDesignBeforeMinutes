@@ -1,3 +1,14 @@
+```flow
+{"title": "Who keeps the cache filled?",
+ "nodes": {"app": "🖥️ App@0,50", "c": "⚡ Cache@50,10", "db": "🗄️ Database@100,60"},
+ "steps": [
+  {"t": "Read-through miss", "tag": "idea", "s": "**Read-through:** the app asks only the cache. On a miss, the cache itself loads from the database.", "go": ["app>c: get p:42", "c>db: load", "db>c: row", "c>app: value"]},
+  {"t": "Read-through hit", "s": "Later reads are served from memory. Data enters the cache only when someone asks for it.", "go": ["app>c: get p:42", "c>app: hit"]},
+  {"t": "Write-through", "tag": "idea", "s": "**Write-through:** every write goes through the cache to the database, so the cache is never stale, but each write pays both costs.", "go": ["app>c: set p:42", "c>db: write", "db>c: ok", "c>app: ok"]},
+  {"t": "Together", "tag": "result", "s": "Combined, reads are fast and the cache is always current. The cost: slower writes, and a cache full of data nobody may read.", "k": "Read-through fixes cold reads; write-through fixes staleness. Many systems pair read-through with delete-on-write instead."}
+ ]}
+```
+
 **The short version:** read-through decides how the cache gets filled on a **read miss**; write-through decides how the cache stays fresh on a **write**. They solve different halves of the problem and are often used together.
 
 ## Read-through

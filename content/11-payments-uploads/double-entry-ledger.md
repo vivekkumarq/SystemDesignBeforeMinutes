@@ -1,3 +1,16 @@
+```flow
+{"title": "Recording a transfer with a fee",
+ "metrics": ["Sum of all entries"],
+ "nodes": {"a": "👩 Asha's wallet@0,12", "b": "🧑 Bilal's wallet@0,88", "led": "📒 Ledger@50,50", "fee": "🏦 Fees account@100,12", "chk": "✅ Balance check@100,88"},
+ "steps": [
+  {"t": "One transfer", "s": "Asha sends Bilal ₹500, and the app charges a ₹5 fee.", "add": "a b"},
+  {"t": "Debit", "s": "One entry: Asha's wallet −₹505.", "go": "a>led: −505", "m": {"Sum of all entries": "!−505"}},
+  {"t": "Credits", "s": "Two entries: Bilal +₹500 and the fees account +₹5, written in the same transaction as the debit.", "go": [["led>b: +500", "led>fee: +5"]], "m": {"Sum of all entries": "+0"}},
+  {"t": "Always zero", "tag": "idea", "s": "Every transaction's entries add up to zero. If they ever don't, money appeared or vanished, and an alert fires.", "go": "led>chk: Σ = 0 ✓"},
+  {"t": "Never edit", "tag": "result", "s": "Mistakes are fixed with new reversing entries, never by changing old ones. Balances are the sum of entries, so history is always auditable.", "k": "Double entry: every movement is a debit somewhere and a credit somewhere else, appended and never updated."}
+ ]}
+```
+
 A ledger is the system of record for money. The accounting world solved "how do we never lose track of money" centuries ago with **double-entry bookkeeping**. Payment systems use the same idea, and add **reconciliation** to make sure the ledger agrees with banks and gateways.
 
 ## Why not just a balance column?

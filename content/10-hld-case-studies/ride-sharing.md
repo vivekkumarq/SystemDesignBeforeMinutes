@@ -1,3 +1,16 @@
+```flow
+{"title": "Booking a cab, from tap to pickup",
+ "metrics": ["Driver ETA"],
+ "nodes": {"r": "🧍 Rider@0,12", "d": "🚗 Driver@0,88", "gw": "🚪 API gateway@33,50", "match": "🧩 Matching@68,10", "loc": "📍 Location service@68,90", "trip": "🧾 Trip service@100,50"},
+ "steps": [
+  {"t": "Drivers report in", "s": "Every few seconds each online driver sends their position. It's stored in memory, indexed by map cell (geohash).", "go": ["d>gw: lat, lng", "gw>loc: update cell"], "note": {"loc": "geohash cells"}},
+  {"t": "Ride request", "s": "The rider asks for a cab from MG Road.", "go": ["r>gw: pickup MG Road", "gw>match: find driver"]},
+  {"t": "Who's nearby?", "s": "Matching asks for free drivers in the pickup cell and its neighbours, then ranks them by ETA.", "go": ["match>loc: free drivers near?", "loc>match: 6 within 2 km"]},
+  {"t": "Offer and lock", "tag": "idea", "s": "The best driver gets the offer. They're locked while deciding, so two riders can't get the same driver.", "go": ["match>d: offer (15 s)", "d>match: accept"], "note": {"d": "locked"}},
+  {"t": "Trip starts", "tag": "result", "s": "A trip record is created and moves through states: accepted → arrived → started → completed. The rider sees live location over a WebSocket.", "go": ["match>trip: create trip", "trip>r: driver 3 min away"], "m": {"Driver ETA": "+3 min"}, "k": "Location writes are huge and short-lived: keep them in memory. Trips and payments are durable: keep them in a database."}
+ ]}
+```
+
 Design a service like Uber or Ola: riders request a trip, nearby drivers are matched within seconds, both see each other's live location, and the trip is priced and paid for.
 
 ## 1. Requirements

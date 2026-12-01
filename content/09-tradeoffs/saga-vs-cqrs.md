@@ -1,3 +1,15 @@
+```flow
+{"title": "Two patterns that solve different problems",
+ "nodes": {"c": "📱 Client@0,50", "w": "✏️ Write model@38,8", "r": "📖 Read model@38,92", "ev": "📨 Event stream@72,50", "inv": "📦 Inventory service@100,8"},
+ "steps": [
+  {"t": "CQRS: commands", "tag": "idea", "s": "**CQRS** splits writes from reads. Commands go to a write model that enforces the rules.", "go": ["c>w: PlaceOrder", "w>ev: OrderPlaced"]},
+  {"t": "CQRS: views", "s": "Events update read models shaped for each screen, so queries are fast and simple.", "go": ["ev>r: update 'my orders'", "c>r: my orders?", "r>c: ready-made view"]},
+  {"t": "Saga: across services", "tag": "idea", "s": "A **saga** is about a business process across services: the same event triggers the next step elsewhere.", "go": ["ev>inv: reserve stock", "inv>ev: StockReserved"]},
+  {"t": "Saga: undo", "tag": "problem", "s": "If a later step fails, compensating events undo earlier ones.", "go": ["inv>ev!: OutOfStock", "ev>w: cancel order"]},
+  {"t": "Not either/or", "tag": "result", "s": "CQRS answers 'how do I read and write efficiently?'. Sagas answer 'how do I keep several services consistent?'. They often appear together.", "k": "CQRS = separate read/write models. Saga = multi-step transaction with compensations."}
+ ]}
+```
+
 **The short version:** these patterns are not alternatives; they solve different problems. A **saga** keeps a multi-service *write* (a business transaction) consistent through local transactions and compensations. **CQRS** separates the *write model* from *read models* so each can be optimised independently. They are often used together.
 
 ## What each solves

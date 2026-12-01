@@ -1,3 +1,16 @@
+```flow
+{"title": "A calculator vs a consultant",
+ "metrics": ["Latency", "Cost per call"],
+ "nodes": {"u": "🙋 User@0,50", "api": "🖥️ Your service@35,50", "db": "🗄️ Database@75,8", "llm": "🧠 LLM@75,92", "cache": "⚡ Semantic cache@100,50"},
+ "steps": [
+  {"t": "Traditional", "s": "A database lookup: same input, same output, milliseconds, nearly free.", "go": ["u>api: order status", "api>db: SELECT", "db>api: shipped"], "m": {"Latency": "10 ms", "Cost per call": "~₹0"}},
+  {"t": "LLM call", "tag": "problem", "s": "An LLM answer takes seconds, costs per token and can be phrased differently every time.", "go": ["u>api: explain my bill", "api>llm: prompt"], "m": {"Latency": "!3 s", "Cost per call": "!₹0.50"}},
+  {"t": "Stream", "tag": "fix", "s": "Stream tokens as they're generated, so the user sees words after a few hundred milliseconds.", "go": "llm>u: streaming…"},
+  {"t": "Cache similar questions", "tag": "fix", "s": "'Explain my bill' and 'why is my bill high' can share a cached answer.", "go": ["api>cache: similar?", "cache>api: hit"], "m": {"Latency": "+50 ms", "Cost per call": "+~₹0"}},
+  {"t": "Design for wrong answers", "tag": "result", "s": "Add evals, timeouts, fallbacks and human escalation, because the model is occasionally wrong.", "k": "LLM features are slow, costly and probabilistic. Stream, cache, evaluate and keep a fallback."}
+ ]}
+```
+
 Adding an LLM to a product changes the architecture in ways that catch traditional backend engineers out. The core service is **slow, expensive, non-deterministic and capacity-limited**, and its correctness can only be measured statistically. This lesson compares the two worlds and shows a reference architecture.
 
 ## What changes

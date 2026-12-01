@@ -1,3 +1,14 @@
+```flow
+{"title": "One button for movie night",
+ "nodes": {"u": "🙋 You@0,50", "f": "🎬 MovieNight facade@38,50", "l": "💡 Lights@90,0", "p": "📽️ Projector@100,50", "a": "🔊 Amplifier@90,100"},
+ "steps": [
+  {"t": "The messy way", "tag": "problem", "s": "Without a facade, you'd call lights, projector and amplifier yourself, in the right order, every time.", "add": "u l p a"},
+  {"t": "One call", "tag": "idea", "s": "Press one button: `startMovie()`.", "go": "u>f: startMovie()"},
+  {"t": "The facade does the rest", "s": "It dims the lights, turns on the projector and sets the amplifier.", "go": ["f>l: dim(10%)", "f>p: on()", "f>a: setInput(HDMI)"]},
+  {"t": "Still available", "tag": "result", "s": "Experts can still use the subsystems directly; most callers never need to.", "k": "A facade gives a simple front door to a complicated set of classes."}
+ ]}
+```
+
 **Intent:** provide a **simple, unified interface** to a complex subsystem, so clients don't need to know how many parts it has or how they interact.
 
 **Family:** structural.

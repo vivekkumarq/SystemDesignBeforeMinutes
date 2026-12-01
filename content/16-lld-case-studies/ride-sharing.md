@@ -1,3 +1,15 @@
+```flow
+{"title": "Rider, driver, trip and fare",
+ "metrics": ["Fare"],
+ "nodes": {"r": "🧍 Rider@0,50", "ms": "🧩 MatchingService@35,50", "d": "🚗 Driver@75,8", "trip": "🧾 Trip@75,92", "fare": "🧮 FareStrategy@100,50"},
+ "steps": [
+  {"t": "Request", "s": "The rider requests a ride; MatchingService looks for available drivers nearby.", "go": ["r>ms: request ride", "ms>d: offer"]},
+  {"t": "Accept and lock", "tag": "idea", "s": "The driver's status changes AVAILABLE → ON_TRIP atomically, so no second rider can claim them.", "go": "d>ms: accept", "note": {"d": "ON_TRIP"}},
+  {"t": "Trip states", "s": "A Trip moves REQUESTED → ACCEPTED → STARTED → COMPLETED.", "go": "ms>trip: create (ACCEPTED)"},
+  {"t": "Fare", "tag": "result", "s": "The fare comes from a pluggable strategy. At peak time the surge strategy multiplies the base fare.", "go": ["trip>fare: 8 km, 22 min", "fare>trip: ₹180 × 1.5"], "m": {"Fare": "₹270"}, "k": "Rider, Driver, Trip (state machine), MatchingService and a FareStrategy."}
+ ]}
+```
+
 
 > [!REAL] Booking an Ola or Uber
 > Rider requests, a driver is matched, the trip moves through states (requested, accepted, started, completed) and the fare uses a pricing strategy that can include surge.

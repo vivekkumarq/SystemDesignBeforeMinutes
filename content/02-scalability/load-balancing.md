@@ -1,3 +1,17 @@
+```flow
+{"title": "Spreading the 1 p.m. lunch rush",
+ "metrics": ["Server A", "Server B", "Server C"],
+ "nodes": {"u1": "👩 Riya@0,10", "u2": "🧑 Arjun@0,50", "u3": "👵 Meena@0,90", "lb": "⚖️ Load balancer@42,50", "a": "🖥️ Server A@92,8", "b": "🖥️ Server B@92,50", "c": "🖥️ Server C@92,92"},
+ "steps": [
+  {"t": "One server", "tag": "problem", "s": "At 1 p.m. everyone orders lunch at once. A single server takes every request, its CPU pins at 98% and pages start timing out.", "go": [["u1>a: order", "u2>a: order", "u3>a: order"]], "note": {"a": "!CPU 98%"}, "m": {"Server A": "!98%"}},
+  {"t": "Add a balancer", "tag": "fix", "s": "Put a load balancer in front and add two more servers behind it. Users now talk to one address, the balancer, and never see the servers directly.", "cut": "u1-a u2-a u3-a", "add": "lb b c lb-a lb-b lb-c", "go": [["u1>lb", "u2>lb", "u3>lb"]], "m": {"Server A": "0%", "Server B": "0%", "Server C": "0%"}},
+  {"t": "Round robin", "tag": "idea", "s": "The simplest rule: hand requests out in turn, like a dealer dealing cards. Request 1 goes to A, 2 to B, 3 to C.", "k": "Round robin is fine when requests cost about the same. If some are heavy, prefer **least connections**.", "go": [["u1>lb: #1", "u2>lb: #2", "u3>lb: #3"], ["lb>a: #1", "lb>b: #2", "lb>c: #3"]], "m": {"Server A": "+33%", "Server B": "+33%", "Server C": "+33%"}},
+  {"t": "Health checks", "s": "Every few seconds the balancer calls `GET /health` on each server. A and B answer. C doesn't.", "go": [["lb>a: GET /health", "lb>b: GET /health", "lb>c: GET /health"], ["a>lb: 200", "b>lb: 200", "c>lb!: timeout"]], "note": {"c": "!no reply"}},
+  {"t": "C is pulled out", "tag": "result", "s": "After a few failed checks, C is taken out of rotation. Traffic flows to A and B only, and users notice nothing.", "down": "c", "go": [["u1>lb", "u2>lb", "u3>lb"], ["lb>a", "lb>b"]], "m": {"Server A": "50%", "Server B": "50%", "Server C": "!out"}},
+  {"t": "C comes back", "tag": "fix", "s": "Once C passes its checks again it rejoins the pool. The same trick gives **zero-downtime deploys**: drain one server, update it, put it back.", "up": "c", "go": [["lb>c: GET /health"], ["c>lb: 200 OK"]], "m": {"Server A": "+33%", "Server B": "+33%", "Server C": "+33%"}}
+ ]}
+```
+
 A load balancer sits in front of a group of servers and decides which one handles each request. It is what turns "many servers" into "one service" from the user's point of view.
 
 ## What a load balancer does

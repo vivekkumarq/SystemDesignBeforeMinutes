@@ -1,3 +1,15 @@
+```flow
+{"title": "Uploading a photo and seeing it in the feed",
+ "nodes": {"u": "📱 App@0,50", "api": "🖥️ API@33,10", "s3": "🪣 Object storage@70,50", "proc": "⚙️ Resize workers@100,10", "meta": "🗄️ Metadata DB@70,100", "cdn": "🌍 CDN@33,90"},
+ "steps": [
+  {"t": "Ask for an upload URL", "s": "The app asks the API for permission. The API returns a short-lived signed URL.", "go": ["u>api: new post", "api>u: signed upload URL"]},
+  {"t": "Upload directly", "tag": "idea", "s": "The phone uploads the 4 MB photo straight to object storage. Your API servers never carry the bytes.", "go": "u>s3: PUT photo.jpg"},
+  {"t": "Resize", "s": "A storage event triggers workers that create thumbnails and feed-sized versions.", "go": ["s3>proc: new object", "proc>s3: 150px, 640px, 1080px"]},
+  {"t": "Save metadata", "s": "Caption, owner, location and the image keys go into the metadata database.", "go": "api>meta: post 88 by user 7"},
+  {"t": "Viewed via CDN", "tag": "result", "s": "Followers load the image from a CDN edge near them. Only the first request goes back to storage.", "go": ["u>cdn: 640px.jpg", "cdn>s3: miss", "s3>cdn: image", "cdn>u: image"], "k": "Bytes go to object storage and the CDN; small structured data goes to the database."}
+ ]}
+```
+
 Design a photo-sharing service like Instagram: users upload photos, follow others, and scroll a home feed of posts from people they follow, with likes and comments.
 
 ## 1. Requirements

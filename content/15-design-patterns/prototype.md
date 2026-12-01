@@ -1,3 +1,14 @@
+```flow
+{"title": "Photocopy the filled form",
+ "nodes": {"tpl": "📄 Prepared template@0,50", "c1": "📄 Copy for Riya@100,8", "c2": "📄 Copy for Arjun@100,92"},
+ "steps": [
+  {"t": "Prepare once", "s": "Building the template is expensive: defaults, lookups, layout.", "add": "tpl", "note": {"tpl": "costly setup"}},
+  {"t": "Clone", "tag": "idea", "s": "Each new document is a clone of the template with two fields changed.", "go": [["tpl>c1: clone()", "tpl>c2: clone()"]], "note": {"c1": "name = Riya", "c2": "name = Arjun"}},
+  {"t": "Shallow-copy trap", "tag": "problem", "s": "If the clone shares a nested list with the template, editing Riya's copy changes Arjun's too. Copy nested objects deeply.", "note": {"c2": "!list changed too"}},
+  {"t": "When it helps", "tag": "result", "s": "Good for objects that are costly to create and mostly the same each time.", "k": "Prototype = create by copying a ready instance, carefully."}
+ ]}
+```
+
 **Intent:** create new objects by **copying an existing, configured object** (the prototype) instead of building from scratch.
 
 **Family:** creational.

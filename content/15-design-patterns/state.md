@@ -1,3 +1,14 @@
+```flow
+{"title": "A traffic signal that knows what's next",
+ "nodes": {"r": "🔴 Red@50,0", "g": "🟢 Green@100,90", "y": "🟡 Yellow@0,90"},
+ "steps": [
+  {"t": "Each state is an object", "tag": "idea", "s": "Red, Green and Yellow each implement `onTimer()`. The signal just delegates to its current state.", "add": "r g y"},
+  {"t": "Red → Green", "s": "Same event, timer ticked; Red knows the next state is Green.", "go": "r>g: onTimer()"},
+  {"t": "Green → Yellow", "go": "g>y: onTimer()", "s": "Green knows its successor is Yellow."},
+  {"t": "Yellow → Red", "tag": "result", "s": "And Yellow hands back to Red. No big switch statement anywhere.", "go": "y>r: onTimer()", "k": "State pattern: behaviour changes with the current state, and each state owns its transitions."}
+ ]}
+```
+
 **Intent:** let an object **change its behaviour when its internal state changes**, by delegating to a separate state object for each state. From outside, it looks as if the object changed its class.
 
 **Family:** behavioural. The go-to pattern for vending machines, order lifecycles, elevators and document workflows in LLD interviews.

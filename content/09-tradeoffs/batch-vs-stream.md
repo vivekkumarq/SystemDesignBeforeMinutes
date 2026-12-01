@@ -1,3 +1,15 @@
+```flow
+{"title": "Nightly report vs live fraud alert",
+ "metrics": ["How fresh"],
+ "nodes": {"tx": "💳 Card swipes@0,50", "lake": "🗂️ Data lake@40,8", "job": "🌙 Nightly batch job@92,8", "st": "⚡ Stream processor@40,92", "al": "🚨 Fraud alert@92,92"},
+ "steps": [
+  {"t": "Collect", "s": "Every card swipe is recorded as an event.", "go": [["tx>lake: swipe", "tx>st: swipe"]]},
+  {"t": "Batch", "tag": "idea", "s": "At 2 a.m. a job crunches the whole day's 50 million swipes into reports. Simple, cheap and easy to rerun.", "go": "lake>job: all of yesterday", "m": {"How fresh": "!up to 24 h"}},
+  {"t": "Stream", "tag": "idea", "s": "A stream processor looks at each swipe as it happens, keeping a running window per card.", "go": "tx>st: ₹49,000 in Dubai", "note": {"st": "2 cities in 5 min"}},
+  {"t": "Alert in seconds", "tag": "result", "s": "Two countries within five minutes looks like fraud, so the card is blocked before the next swipe.", "go": "st>al: block card", "m": {"How fresh": "+seconds"}, "k": "Batch for completeness and cost; stream for freshness. Many companies run both on the same events."}
+ ]}
+```
+
 **The short version:** batch processing handles large, bounded chunks of data on a schedule, which makes it efficient and simple. Stream processing handles events continuously as they arrive, giving low latency at the cost of more complexity.
 
 ## Side by side

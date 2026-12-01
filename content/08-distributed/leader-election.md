@@ -1,3 +1,16 @@
+```flow
+{"title": "Five nodes pick a new leader",
+ "metrics": ["Term", "Votes for node 3"],
+ "nodes": {"n1": "👑 Node 1@50,0", "n2": "🗳️ Node 2@100,40", "n3": "🗳️ Node 3@80,100", "n4": "🗳️ Node 4@20,100", "n5": "🗳️ Node 5@0,40"},
+ "steps": [
+  {"t": "Heartbeats", "s": "Node 1 is the leader. It sends regular heartbeats so the others know it is alive.", "go": [["n1>n2: ♥", "n1>n3: ♥", "n1>n4: ♥", "n1>n5: ♥"]], "m": {"Term": "1"}},
+  {"t": "Leader crashes", "tag": "problem", "s": "Node 1 dies. The heartbeats stop.", "down": "n1"},
+  {"t": "Candidate", "s": "Node 3's random timeout fires first. It starts term 2 and votes for itself, then asks the others.", "go": [["n3>n2: vote for me?", "n3>n4: vote for me?", "n3>n5: vote for me?"]], "m": {"Term": "2", "Votes for node 3": "1"}},
+  {"t": "Majority", "tag": "result", "s": "Nodes 2 and 4 say yes. 3 of 5 is a majority, so node 3 becomes leader. Two leaders can't both get a majority.", "go": [["n2>n3: yes", "n4>n3: yes"]], "note": {"n3": "+leader · term 2"}, "m": {"Votes for node 3": "+3 of 5"}},
+  {"t": "Old leader returns", "s": "Node 1 comes back, sees term 2 is higher than its own and quietly becomes a follower.", "up": "n1", "go": "n3>n1: term 2 heartbeat", "k": "Quorums (majorities) prevent split brain. Raft, ZooKeeper and etcd all build on this idea."}
+ ]}
+```
+
 Many distributed systems need exactly one node to be in charge: one database primary accepting writes, one scheduler running cron jobs, one partition leader in Kafka. **Leader election** chooses that node, and **consensus** algorithms such as Raft make sure all nodes agree on who it is and on the order of changes, even when machines crash and networks misbehave.
 
 ## Why it's hard
