@@ -54,7 +54,17 @@
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: var(--fs); scroll-padding-top: calc(var(--top) + 16px); -webkit-text-size-adjust: 100%; }
-:root[data-font="mono"] { font-size: calc(var(--fs) * .88); }
+:root[data-font="mono"] { font-size: calc(var(--fs) * .82); }
+/* Mono text style: compact, medium-weight UI, extra-bold tight headings, quiet labels */
+:root[data-font="mono"] body { line-height: 1.5; }
+:root[data-font="mono"] .prose { line-height: 1.7; }
+:root[data-font="mono"] :is(.nav, .btn, .search-btn, .fp-nav button, .flow-ctl button, .dg-bar button, .lesson-list .t, .toc a, .pager b, .feature small, .card p) { font-weight: 500; }
+:root[data-font="mono"] :is(h1, h2, h3, .flow-panel h4, .flow-title, .brand-text strong, .stat b, .feature b, .quiz-head b, .side-head b, .display-menu > b) { font-weight: 800; letter-spacing: -0.02em; }
+:root[data-font="mono"] :is(.hero h1, .lesson-head h1, .ch-hero h1) { letter-spacing: -0.035em; }
+:root[data-font="mono"] .nav-ch li a { font-size: .88rem; }
+:root[data-font="mono"] .nav-ch > button { font-size: .92rem; }
+:root[data-font="mono"] :is(.toc, .fp-say, .card p, .feature small, .lesson-list .t) { font-size: .9rem; }
+:root[data-font="mono"] :is(.flow-kicker, .fm small, .fp-top, .fp-key b, .sr-group, .side-progress, .nav-part, .toc > b, .callout-title, .tag, .hero .eyebrow, .side-head span, .part-head span, .card-count, .meta > span) { letter-spacing: .02em; }
 body {
   margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; -webkit-font-smoothing: antialiased;
   background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 24px 24px;
