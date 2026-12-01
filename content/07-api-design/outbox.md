@@ -10,7 +10,7 @@
  ]}
 ```
 
-A service often has to do two things at once: **update its database** and **publish an event** so others can react. Doing both reliably is surprisingly hard. The transactional outbox pattern solves it.
+Services often need to do two things together: update their own database and publish an event so others can react. Doing both reliably is harder than it sounds. The transactional outbox pattern is the standard fix.
 
 ## The dual-write problem
 

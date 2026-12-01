@@ -10,7 +10,7 @@
  ]}
 ```
 
-**Intent:** compose objects into **tree structures** and let clients treat individual objects (leaves) and groups (composites) **the same way**.
+Composite arranges objects into trees and lets the calling code treat a single item and a whole group in exactly the same way.
 
 **Family:** structural.
 

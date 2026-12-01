@@ -10,7 +10,7 @@
  ]}
 ```
 
-**Intent:** support **huge numbers of similar objects** efficiently by sharing the parts of their state that are the same, instead of storing a copy in every object.
+Flyweight lets you handle huge numbers of similar objects cheaply. The parts that are identical are stored once and shared, instead of being copied into every object.
 
 **Family:** structural.
 

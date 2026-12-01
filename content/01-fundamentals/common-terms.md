@@ -11,7 +11,7 @@
  ]}
 ```
 
-System design has its own vocabulary. You will use these words in every interview, so it pays to know them precisely. Each term below has a plain definition, a concrete example and the trap people fall into.
+Every field has its jargon, and system design is no different. You'll hear these words in every interview, so it's worth knowing exactly what they mean. For each term you get a plain definition, an everyday example and the mistake people usually make with it.
 
 ## Performance
 

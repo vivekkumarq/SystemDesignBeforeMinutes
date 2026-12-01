@@ -6,11 +6,11 @@
   {"t": "Hold the hotel", "s": "Second step: reserve the room.", "go": ["o>h: hold room", "h>o: held"]},
   {"t": "Payment fails", "tag": "problem", "s": "The card is declined. The flight and room are already held.", "go": ["o>p: charge ₹18,000", "p>o!: declined"]},
   {"t": "Compensate", "tag": "fix", "s": "Undo what was done, in reverse order: release the room, then the seat. Each step has a matching undo.", "go": ["o>h: cancel hold", "o>f: cancel hold"], "note": {"f": "released", "h": "released"}},
-  {"t": "Tell the customer", "tag": "result", "s": "The customer is told clearly and nothing is charged.", "go": "o>c: not booked, ₹0 charged", "k": "A saga = a series of local transactions, each with a compensating action. Orchestrated (one coordinator) or choreographed (events)."}
+  {"t": "Tell the customer", "tag": "result", "s": "The customer is told clearly and nothing is charged.", "go": "o>c: not booked, ₹0 charged", "k": "A saga is a chain of local transactions, each with an undo step. Either one coordinator runs it (orchestration) or services react to each other's events (choreography)."}
  ]}
 ```
 
-In a microservice architecture, one business action often touches several services, each with its own database. You cannot wrap them in a single ACID transaction. A **saga** replaces one big transaction with a sequence of local transactions, each followed by the next step, and **compensating actions** that undo earlier steps if a later one fails.
+In a microservice setup, one business action often touches several services, each with its own database, so you can't wrap it all in one ACID transaction. A saga breaks the big transaction into a chain of small local ones. If a later step fails, compensating steps undo the earlier ones.
 
 ## The problem
 

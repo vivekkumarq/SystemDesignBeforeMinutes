@@ -11,7 +11,7 @@
  ]}
 ```
 
-"Will every message arrive exactly once?" is one of the most common Kafka interview questions. The honest answer depends on choices at three points: the **producer**, the **broker** and the **consumer**.
+"Will every message arrive exactly once?" is one of the most common Kafka interview questions. The honest answer is that it depends on choices you make in three places: the producer, the broker and the consumer.
 
 ## The three guarantees
 

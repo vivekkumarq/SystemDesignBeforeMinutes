@@ -11,7 +11,7 @@
  ]}
 ```
 
-Almost every system design question is, underneath, a data question: where does the data live, how is it read and written, and what happens when there is too much of it? This lesson maps out the territory the rest of the chapter covers.
+Scratch the surface of almost any design question and you'll find a data question underneath: where does the data live, how is it read and written, and what happens when there's too much of it? This page sketches the map, and the rest of the chapter fills it in.
 
 ## What a database gives you
 

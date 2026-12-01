@@ -11,7 +11,7 @@
  ]}
 ```
 
-Putting a CDN in front of a site is easy. Getting a 95%+ hit ratio, fast first loads and fresh content takes deliberate work. This lesson covers the levers.
+Putting a CDN in front of a site takes an afternoon. Getting a 95%+ hit ratio, quick first loads and content that's never stale takes deliberate work. Here are the levers.
 
 ## 1. Control caching with headers
 

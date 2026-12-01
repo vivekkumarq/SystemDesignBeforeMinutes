@@ -11,7 +11,7 @@
  ]}
 ```
 
-A low-level design (LLD) or machine-coding round asks you to design classes, and often write working code, for a contained system: a parking lot, an elevator, a vending machine. It tests object-oriented modelling, clean code and extensibility rather than distributed systems.
+A low-level design (LLD) or machine-coding round asks you to design the classes, and often write working code, for a small, self-contained system like a parking lot, a lift or a vending machine. It tests object modelling, clean code and how easily your design can be extended, not distributed systems.
 
 ## What interviewers evaluate
 

@@ -6,11 +6,11 @@
   {"t": "Eviction", "tag": "idea", "s": "**Eviction** is about space: the cache drops the least recently used key, even though it was still correct.", "hide": "old", "note": {"c": "+LRU freed space"}},
   {"t": "Data changes", "s": "Meanwhile, a price changes in the database.", "go": "w>db: price 799"},
   {"t": "Invalidation", "tag": "idea", "s": "**Invalidation** is about correctness: the copy is now wrong, so it is deleted even though there's plenty of room.", "go": "db>c: invalidate price:42", "note": {"hot": "!stale"}},
-  {"t": "Refill", "tag": "result", "s": "The next read misses and loads the fresh value.", "go": ["c>db: miss → load", "db>c: ₹799"], "k": "Eviction = the cache is full. Invalidation = the data changed. Different causes, different fixes."}
+  {"t": "Refill", "tag": "result", "s": "The next read misses and loads the fresh value.", "go": ["c>db: miss → load", "db>c: ₹799"], "k": "Eviction happens because the cache is full. Invalidation happens because the data changed. Different causes, so different fixes."}
  ]}
 ```
 
-Eviction and invalidation both remove items from a cache, so they are often confused. They answer different questions and work together.
+Eviction and invalidation both take things out of a cache, so people mix them up. They answer different questions, and you need both.
 
 | | Eviction | Invalidation |
 |---|---|---|

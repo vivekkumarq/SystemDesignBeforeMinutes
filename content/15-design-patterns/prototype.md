@@ -5,11 +5,11 @@
   {"t": "Prepare once", "s": "Building the template is expensive: defaults, lookups, layout.", "add": "tpl", "note": {"tpl": "costly setup"}},
   {"t": "Clone", "tag": "idea", "s": "Each new document is a clone of the template with two fields changed.", "go": [["tpl>c1: clone()", "tpl>c2: clone()"]], "note": {"c1": "name = Riya", "c2": "name = Arjun"}},
   {"t": "Shallow-copy trap", "tag": "problem", "s": "If the clone shares a nested list with the template, editing Riya's copy changes Arjun's too. Copy nested objects deeply.", "note": {"c2": "!list changed too"}},
-  {"t": "When it helps", "tag": "result", "s": "Good for objects that are costly to create and mostly the same each time.", "k": "Prototype = create by copying a ready instance, carefully."}
+  {"t": "When it helps", "tag": "result", "s": "Good for objects that are costly to create and mostly the same each time.", "k": "Make new objects by copying a ready one, and take care with anything they share."}
  ]}
 ```
 
-**Intent:** create new objects by **copying an existing, configured object** (the prototype) instead of building from scratch.
+Prototype creates new objects by copying an existing, already set-up object instead of building each one from scratch.
 
 **Family:** creational.
 

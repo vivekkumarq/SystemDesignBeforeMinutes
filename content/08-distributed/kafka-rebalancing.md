@@ -10,7 +10,7 @@
  ]}
 ```
 
-A **rebalance** is how a Kafka consumer group redistributes partitions among its members. It is necessary (members come and go) but disruptive: during a classic rebalance, consumption pauses. Understanding why rebalances happen and how to make them cheap is a common senior-level question.
+A rebalance is how a Kafka consumer group shares out partitions again among its members. It has to happen, because members come and go, but it's disruptive: during a classic rebalance, consumption stops. Senior interviews often ask why rebalances happen and how to make them cheap.
 
 ## What triggers a rebalance
 

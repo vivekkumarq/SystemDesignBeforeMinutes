@@ -6,7 +6,7 @@
   {"t": "Buyers wait", "s": "Buy orders rest in the book, best price first, then earliest first.", "go": [["b1>ob: rest", "b2>ob: rest"]]},
   {"t": "A seller arrives", "s": "A sell order for 8 at ₹500 comes in.", "go": "s1>ob: sell 8 @ 500"},
   {"t": "Match", "tag": "idea", "s": "It matches the best buy (₹500, earliest). 8 shares trade at ₹500.", "go": ["ob>b1: filled 8", "ob>s1: filled 8"], "m": {"Last trade": "8 @ ₹500"}, "note": {"b1": "2 left"}},
-  {"t": "No match", "tag": "result", "s": "A sell at ₹501 is above every bid, so it rests in the book until a buyer meets the price.", "go": "s2>ob: rest", "k": "Price-time priority: best price first, then first come, first served."}
+  {"t": "No match", "tag": "result", "s": "A sell at ₹501 is above every bid, so it rests in the book until a buyer meets the price.", "go": "s2>ob: rest", "k": "This is price-time priority: the best price goes first, and at the same price, whoever came first."}
  ]}
 ```
 

@@ -6,11 +6,11 @@
   {"t": "ACID transfer", "tag": "idea", "s": "Money must be exact. The transfer commits fully or not at all, and every read sees the same balance.", "go": ["u1>bank: send ₹500", "bank>u1: committed"], "m": {"Asha's balance": "₹1,500"}},
   {"t": "BASE like", "tag": "idea", "s": "A like is written to the nearest node and confirmed instantly. Fast and always available.", "go": ["u2>n1: ❤ like", "n1>u2: ok"], "m": {"Likes in Mumbai": "1,001", "Likes in Singapore": "1,000"}},
   {"t": "Briefly different", "tag": "problem", "s": "For a moment Mumbai says 1,001 and Singapore says 1,000. Nobody is harmed by that.", "note": {"n2": "!stale"}},
-  {"t": "Eventually equal", "tag": "result", "s": "The nodes sync in the background and agree again.", "go": "n1>n2: sync", "m": {"Likes in Singapore": "+1,001"}, "k": "ACID = correct now, at some cost to speed and availability. BASE = available now, correct soon. Pick per data type."}
+  {"t": "Eventually equal", "tag": "result", "s": "The nodes sync in the background and agree again.", "go": "n1>n2: sync", "m": {"Likes in Singapore": "+1,001"}, "k": "ACID gets it right now and pays a little in speed and uptime. BASE stays available now and gets it right soon. Choose for each kind of data."}
  ]}
 ```
 
-ACID and BASE are two philosophies for handling data. ACID puts **correctness first**: every transaction is all-or-nothing and immediately visible. BASE puts **availability and scale first**: the system always answers, and replicas agree eventually. Most large products use both, for different data.
+ACID and BASE are two attitudes to data. ACID says correctness comes first: every transaction happens completely or not at all, and everyone sees the result straight away. BASE says staying up and scaling come first: the system always answers, and the copies catch up with each other a little later. Most large products use both, for different kinds of data.
 
 ## ACID in one paragraph
 

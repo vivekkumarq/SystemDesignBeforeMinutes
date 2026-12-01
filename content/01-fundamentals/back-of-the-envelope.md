@@ -11,7 +11,7 @@
  ]}
 ```
 
-Back-of-the-envelope estimation means working out, in a couple of minutes and with round numbers, how big a system needs to be. The goal is not precision. The goal is to know the **order of magnitude**: is this 10 requests per second or 100,000? 50 GB or 5 PB? The answer decides whether you need one database or a sharded cluster.
+Before you draw a single box, it helps to know roughly how big the thing is. Is it 10 requests a second or 100,000? 50 GB or 5 PB? You don't need exact numbers, just the right order of magnitude, worked out in a couple of minutes with round figures. That one answer decides whether a single database will do or you need a sharded cluster.
 
 ## The numbers to keep in your head
 

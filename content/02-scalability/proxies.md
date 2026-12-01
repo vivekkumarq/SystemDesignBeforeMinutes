@@ -10,7 +10,7 @@
  ]}
 ```
 
-A proxy is a server that sits between a client and a destination and forwards traffic on someone's behalf. The only real difference between the two kinds is **whose side it is on**.
+A proxy sits between a client and wherever it's trying to reach, and passes the traffic along on someone's behalf. The only real difference between the two kinds is whose side it's on.
 
 ## Forward proxy: acts for the client
 

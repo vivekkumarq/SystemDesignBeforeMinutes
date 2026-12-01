@@ -11,7 +11,7 @@
  ]}
 ```
 
-DNS (the Domain Name System) translates names like `shop.example.com` into IP addresses. It looks simple, but it is a global, hierarchical, heavily cached distributed database, and it doubles as a traffic-routing tool for large systems.
+DNS turns names like `shop.example.com` into IP addresses. It looks simple, but underneath it's a worldwide, layered, heavily cached database, and big systems also use it to steer traffic.
 
 ## How a lookup works
 

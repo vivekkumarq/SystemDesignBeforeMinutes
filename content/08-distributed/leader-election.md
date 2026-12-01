@@ -11,7 +11,7 @@
  ]}
 ```
 
-Many distributed systems need exactly one node to be in charge: one database primary accepting writes, one scheduler running cron jobs, one partition leader in Kafka. **Leader election** chooses that node, and **consensus** algorithms such as Raft make sure all nodes agree on who it is and on the order of changes, even when machines crash and networks misbehave.
+Lots of distributed systems need exactly one node in charge: one database primary taking writes, one scheduler running the cron jobs, one leader per Kafka partition. Leader election picks that node. Consensus algorithms such as Raft make sure every node agrees on who it is and on the order of changes, even when machines crash and the network misbehaves.
 
 ## Why it's hard
 

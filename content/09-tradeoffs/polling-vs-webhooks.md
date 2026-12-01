@@ -11,7 +11,7 @@
  ]}
 ```
 
-**The short version:** short polling asks "anything new?" on a timer, which is simple and wasteful. Long polling holds the question open until there's an answer, which is near-real-time over plain HTTP. Webhooks have the other side call you when something happens: efficient and real-time, but you need a reachable, secure endpoint and must handle retries.
+Short polling asks "anything new?" on a timer: simple, but wasteful. Long polling asks once and waits until there's an answer, which feels almost real-time over plain HTTP. With webhooks, the other side calls you when something happens. That's the most efficient option, but you need a public, secure endpoint and you have to cope with retries.
 
 ## How each works
 

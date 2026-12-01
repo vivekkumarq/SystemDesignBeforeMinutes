@@ -9,7 +9,7 @@
  ]}
 ```
 
-**In one line:** edits are sent as small operations (insert "x" at position 12), a server puts them in a single order, and each operation is **transformed** against concurrent ones so that positions still point to the right place, so everyone ends up with identical text.
+Edits travel as tiny operations, like "insert x at position 12". The server puts them in one order, and each operation is adjusted for any edits that happened at the same moment, so positions still point to the right place. Everyone ends up looking at the same text.
 
 > [!REAL] Two people correcting the same printed page
 > If you insert a word at the start of a line and your friend deletes a word near its end, their position must shift by your insertion. OT is the bookkeeping that makes both corrections land correctly.

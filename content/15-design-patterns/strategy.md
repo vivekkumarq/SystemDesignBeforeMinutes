@@ -5,11 +5,11 @@
   {"t": "One interface", "s": "Every strategy implements `route(from, to)`.", "add": "p f s t"},
   {"t": "Pick at runtime", "tag": "idea", "s": "The user taps 'fastest', so the planner uses that strategy.", "go": ["p>f: route(home, office)", "f>p: 32 min via ring road"]},
   {"t": "Swap", "s": "Change to 'avoid tolls' and the planner swaps the object. Its own code doesn't change.", "go": ["p>t: route(home, office)", "t>p: 41 min, no tolls"]},
-  {"t": "No if-else ladder", "tag": "result", "s": "New algorithms are new classes, not new branches in one huge method.", "k": "Strategy makes an algorithm a pluggable object: pricing, sorting, routing, retries."}
+  {"t": "No if-else ladder", "tag": "result", "s": "New algorithms are new classes, not new branches in one huge method.", "k": "Strategy turns an algorithm into an object you can swap: pricing, sorting, routing, retries."}
  ]}
 ```
 
-**Intent:** define a family of interchangeable algorithms, put each behind a common interface, and let the client choose one **at runtime**.
+Strategy puts each of a family of interchangeable algorithms behind one interface, so the caller can pick one at runtime.
 
 **Family:** behavioural. Probably the most useful pattern in LLD interviews.
 

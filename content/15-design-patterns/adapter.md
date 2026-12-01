@@ -9,7 +9,7 @@
  ]}
 ```
 
-**Intent:** let classes with **incompatible interfaces** work together by wrapping one of them in an object that translates calls.
+An adapter lets two classes with incompatible interfaces work together. You wrap one of them in an object that translates each call into the form the other expects.
 
 **Family:** structural. Also called a *wrapper*.
 

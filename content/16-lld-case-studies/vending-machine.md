@@ -5,7 +5,7 @@
   {"t": "Insert a coin", "s": "In Idle, inserting money moves the machine to HasMoney.", "go": "idle>has: insert ₹20"},
   {"t": "Choose an item", "tag": "idea", "s": "In HasMoney, selecting an item moves to Dispensing. In Idle, the same button would do nothing.", "go": "has>disp: select B4"},
   {"t": "Dispense", "s": "The drink and change come out, and the machine returns to Idle.", "go": "disp>idle: drink + ₹5 change"},
-  {"t": "Out of stock", "tag": "result", "s": "If the item is empty, the machine refunds and shows SoldOut for that slot.", "go": ["idle>has: insert ₹20", "has>out: B4 empty → refund"], "k": "State pattern: each state class decides what each button means."}
+  {"t": "Out of stock", "tag": "result", "s": "If the item is empty, the machine refunds and shows SoldOut for that slot.", "go": ["idle>has: insert ₹20", "has>out: B4 empty → refund"], "k": "Each state class decides what each button means."}
  ]}
 ```
 

@@ -11,7 +11,7 @@
  ]}
 ```
 
-The CAP theorem is the most quoted, and most misquoted, idea in distributed systems. PACELC extends it to cover what happens when nothing is broken, which is most of the time.
+CAP is the most quoted idea in distributed systems, and probably the most misquoted. PACELC adds the part CAP leaves out: what you trade when nothing is broken, which is most of the time.
 
 ## CAP
 

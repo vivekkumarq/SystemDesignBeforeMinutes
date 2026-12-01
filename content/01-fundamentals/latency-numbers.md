@@ -11,7 +11,7 @@
  ]}
 ```
 
-Designing a fast system starts with knowing what is slow. The numbers below are approximate and shift with hardware generations, but their **ratios** have stayed remarkably stable. Those ratios are what you reason with.
+To build something fast, you first need a feel for what's slow. The numbers below are rough and change with every hardware generation, but the ratios between them have barely moved in years, and the ratios are what you'll actually reason with.
 
 ## The cheatsheet
 

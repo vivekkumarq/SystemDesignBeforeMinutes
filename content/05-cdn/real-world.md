@@ -11,7 +11,7 @@
  ]}
 ```
 
-Here is how you would put a CDN in front of a real application, step by step, using an online store with a web app, an API, product images and a few promotional videos as the example.
+Here's how you'd put a CDN in front of a real application, one step at a time. The example is an online store with a web app, an API, product images and a few promo videos.
 
 ## Step 1: Classify the traffic
 

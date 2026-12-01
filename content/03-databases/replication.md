@@ -11,7 +11,7 @@
  ]}
 ```
 
-Replication means keeping copies of the same data on several machines. It serves three purposes: **availability** (survive a machine dying), **read scaling** (spread reads across copies) and **latency** (put a copy near the users). The design questions are who accepts writes and how changes travel to the other copies.
+Replication means keeping copies of the same data on several machines. You do it for three reasons: to survive a machine dying, to spread reads across the copies, and to put a copy close to your users. The real design questions are who accepts writes and how changes reach the other copies.
 
 ## Leader-follower (primary-replica)
 

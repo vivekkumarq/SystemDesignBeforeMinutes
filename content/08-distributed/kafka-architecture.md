@@ -10,7 +10,7 @@
  ]}
 ```
 
-Apache Kafka is a distributed, durable, append-only **log**. Producers append events; consumers read them at their own pace and can re-read history. It handles millions of messages per second and is the backbone of event-driven architectures, data pipelines and stream processing.
+Apache Kafka is a distributed, durable, append-only log. Producers add events to the end; consumers read at their own pace and can go back and re-read history. It handles millions of messages a second and sits underneath a lot of event-driven systems, data pipelines and stream processing.
 
 ## Core concepts
 

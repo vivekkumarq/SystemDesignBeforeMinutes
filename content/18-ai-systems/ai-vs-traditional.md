@@ -11,7 +11,7 @@
  ]}
 ```
 
-Adding an LLM to a product changes the architecture in ways that catch traditional backend engineers out. The core service is **slow, expensive, non-deterministic and capacity-limited**, and its correctness can only be measured statistically. This lesson compares the two worlds and shows a reference architecture.
+Adding an LLM to a product changes the architecture in ways that surprise backend engineers. The core service is slow, expensive, gives different answers to the same question and has limited capacity, and you can only measure its quality statistically. Here's how the two worlds compare, and a reference architecture.
 
 ## What changes
 

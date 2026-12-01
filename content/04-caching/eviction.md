@@ -11,7 +11,7 @@
  ]}
 ```
 
-A cache has limited memory. When it is full and a new item arrives, something must go. The **eviction policy** decides what. A good policy keeps the items most likely to be requested again, which keeps the hit ratio high.
+A cache only has so much memory. When it's full and something new arrives, something old has to go, and the eviction policy decides what. A good policy keeps whatever is most likely to be asked for again, which keeps the hit ratio high.
 
 ## The main policies
 

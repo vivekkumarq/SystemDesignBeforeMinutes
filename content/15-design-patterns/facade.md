@@ -9,7 +9,7 @@
  ]}
 ```
 
-**Intent:** provide a **simple, unified interface** to a complex subsystem, so clients don't need to know how many parts it has or how they interact.
+A facade gives a complicated subsystem one simple front door, so callers don't need to know how many parts sit behind it or how they fit together.
 
 **Family:** structural.
 

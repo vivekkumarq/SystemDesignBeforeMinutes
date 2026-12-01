@@ -11,7 +11,7 @@
  ]}
 ```
 
-A cache you do not measure is a cache you cannot trust. These are the numbers to watch, what they tell you, and the tuning levers that move them.
+If you don't measure a cache, you can't trust it. Here are the numbers worth watching, what each one tells you, and the knobs that move them.
 
 ## The core metrics
 

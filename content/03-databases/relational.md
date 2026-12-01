@@ -6,11 +6,11 @@
   {"t": "Foreign key", "s": "An order stores `user_id = 7`, pointing at Riya's row instead of copying her details.", "add": "orders-users", "go": "app>orders: INSERT order 501"},
   {"t": "One order, many items", "s": "Each line of the order is a row in `order_items` that points back at order 501.", "add": "items-orders", "go": "app>items: 2 × Margherita"},
   {"t": "JOIN", "s": "One query stitches the tables back together: Riya's orders with their items.", "go": [["app>users: JOIN", "app>orders: JOIN", "app>items: JOIN"], "users>app: combined rows"]},
-  {"t": "Bad data rejected", "tag": "result", "s": "An order for user 999, who doesn't exist, is refused. The database itself guards the rules.", "go": ["app>orders!: user_id 999", "orders>app!: FK violation"], "k": "Relational = structured tables + relationships + constraints + SQL. Great when data is connected and correctness matters."}
+  {"t": "Bad data rejected", "tag": "result", "s": "An order for user 999, who doesn't exist, is refused. The database itself guards the rules.", "go": ["app>orders!: user_id 999", "orders>app!: FK violation"], "k": "Relational databases give you structured tables, relationships, constraints and SQL. They shine when your data is connected and correctness matters."}
  ]}
 ```
 
-Relational databases (PostgreSQL, MySQL, Oracle, SQL Server) store data in **tables** of rows and columns, link tables through **keys**, and let you ask almost any question with SQL. Decades after they appeared, they are still the right default for most business data.
+Relational databases such as PostgreSQL, MySQL, Oracle and SQL Server keep data in tables of rows and columns, link the tables with keys, and let you ask almost any question in SQL. They've been around for decades and they're still the right default for most business data.
 
 ## The model
 

@@ -9,7 +9,7 @@
  ]}
 ```
 
-**The short version:** read-through decides how the cache gets filled on a **read miss**; write-through decides how the cache stays fresh on a **write**. They solve different halves of the problem and are often used together.
+Read-through is about how the cache gets filled when a read misses. Write-through is about how the cache stays fresh when data is written. They fix different halves of the problem and are often used together.
 
 ## Read-through
 

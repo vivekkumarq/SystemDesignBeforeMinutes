@@ -10,7 +10,7 @@
  ]}
 ```
 
-Because a CDN sits in front of everything, it becomes your first line of defence and a big part of your availability story. It also introduces its own risks if configured carelessly.
+Because a CDN sits in front of everything, it becomes your first line of defence and a big part of how you stay up. Set it up carelessly, though, and it brings risks of its own.
 
 ## Security at the edge
 

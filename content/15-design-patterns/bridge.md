@@ -9,7 +9,7 @@
  ]}
 ```
 
-**Intent:** split a class that varies in **two independent dimensions** into two hierarchies, an *abstraction* and an *implementation*, connected by composition, so each can grow without multiplying classes.
+Reach for a bridge when a class varies in two independent ways. Instead of one class for every combination, you split it into two hierarchies, an abstraction and an implementation, and connect them by composition so each side can grow on its own.
 
 **Family:** structural.
 

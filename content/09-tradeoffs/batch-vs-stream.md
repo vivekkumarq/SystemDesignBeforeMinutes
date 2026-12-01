@@ -10,7 +10,7 @@
  ]}
 ```
 
-**The short version:** batch processing handles large, bounded chunks of data on a schedule, which makes it efficient and simple. Stream processing handles events continuously as they arrive, giving low latency at the cost of more complexity.
+Batch processing waits, collects a big chunk of data and handles it on a schedule. It's efficient and simple. Stream processing handles each event as it arrives, so results are fresh within seconds, but the system is harder to build and run.
 
 ## Side by side
 

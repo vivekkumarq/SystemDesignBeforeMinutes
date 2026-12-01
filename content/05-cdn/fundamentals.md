@@ -6,11 +6,11 @@
   {"t": "First viewer: miss", "s": "The edge doesn't have the file yet, so it fetches it from the origin across the ocean.", "go": ["u1>e: trailer.mp4", "e>o: fetch", "o>e: file", "e>u1: video"], "note": {"e": "cache miss"}, "m": {"Latency": "!250 ms", "Requests reaching origin": "1"}},
   {"t": "Second viewer: hit", "tag": "result", "s": "The next viewer in the region gets it straight from Mumbai.", "go": ["u2>e: trailer.mp4", "e>u2: video"], "note": {"e": "+cache hit"}, "m": {"Latency": "+15 ms"}},
   {"t": "Thousands more", "s": "Every later request is a hit. The origin barely notices.", "go": [["u1>e", "u2>e"], ["e>u1", "e>u2"]], "m": {"Requests reaching origin": "+1 of 10,000"}},
-  {"t": "TTL expires", "tag": "idea", "s": "When the cached copy expires, the edge asks the origin whether it changed. If not, the origin replies with a tiny '304 Not Modified'.", "go": ["e>o: changed?", "o>e: 304 not modified"], "k": "A CDN is a network of caches close to users. Fewer kilometres = lower latency and much less load on your servers."}
+  {"t": "TTL expires", "tag": "idea", "s": "When the cached copy expires, the edge asks the origin whether it changed. If not, the origin replies with a tiny '304 Not Modified'.", "go": ["e>o: changed?", "o>e: 304 not modified"], "k": "A CDN is a network of caches close to your users. Fewer kilometres means lower latency and far less load on your own servers."}
  ]}
 ```
 
-A Content Delivery Network (CDN) is a globally distributed set of servers that cache content close to users. A user in Chennai downloads your images from a server in Chennai instead of from your origin in Virginia. That cuts latency, offloads your servers and absorbs traffic spikes and attacks.
+A Content Delivery Network (CDN) is a set of servers spread around the world that keep copies of your content close to users. Someone in Chennai gets your images from a server in Chennai instead of from your origin in Virginia. Pages load faster, your servers do less work, and traffic spikes and attacks get soaked up before they reach you.
 
 ## The problem a CDN solves
 

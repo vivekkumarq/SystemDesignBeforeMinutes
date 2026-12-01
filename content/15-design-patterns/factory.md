@@ -9,7 +9,7 @@
  ]}
 ```
 
-**Intent:** separate **creating** objects from **using** them, so calling code doesn't hard-code concrete classes.
+A factory separates creating objects from using them, so the calling code never has to name a concrete class.
 
 **Family:** creational. There are three related variations, from simplest to most flexible.
 

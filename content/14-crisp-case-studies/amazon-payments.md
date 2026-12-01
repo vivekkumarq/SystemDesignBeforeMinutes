@@ -6,11 +6,11 @@
   {"t": "Tap Pay", "s": "The order gets an idempotency key before the first attempt.", "go": ["u>co: pay", "co>ps: charge (key k1)", "ps>bank: authorise"]},
   {"t": "Network drops", "tag": "problem", "s": "The reply never reaches the phone. The shopper taps Pay again.", "go": ["bank>ps: approved", "ps>co: ok", "co>u!: connection lost"], "m": {"Times charged": "1"}},
   {"t": "Same key", "tag": "fix", "s": "The retry carries the same key. The payment service returns the stored result instead of charging again.", "go": ["u>co: pay again", "co>ps: charge (key k1)", "ps>co: already approved"], "m": {"Times charged": "+1"}},
-  {"t": "Unknown? Ask", "tag": "result", "s": "If the service itself never heard back from the bank, it asks the bank for the status before doing anything.", "go": ["ps>bank: status?", "bank>ps: approved"], "k": "Idempotency keys + status checks + reconciliation = no double charges."}
+  {"t": "Unknown? Ask", "tag": "result", "s": "If the service itself never heard back from the bank, it asks the bank for the status before doing anything.", "go": ["ps>bank: status?", "bank>ps: approved"], "k": "Idempotency keys, status checks and reconciliation together are what stop double charges."}
  ]}
 ```
 
-**In one line:** every payment attempt carries a unique idempotency key, a timed-out payment is treated as "unknown" rather than failed and resolved by asking the payment provider, and a state machine plus reconciliation guarantees the customer is charged exactly once.
+Every payment attempt carries its own idempotency key. If a payment times out, it's treated as "we don't know yet", not "failed", and the system asks the payment provider what actually happened. A state machine plus daily reconciliation makes sure the customer is charged exactly once.
 
 > [!REAL] "Did my payment go through?"
 > When the network drops right after you tap Pay, you don't tap again blindly; you check your bank SMS. The payment system does the same: it asks the provider for the status before doing anything else.

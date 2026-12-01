@@ -10,7 +10,7 @@
  ]}
 ```
 
-A cache is a small, fast store that keeps copies of data that is expensive to fetch or compute, so the next request can be served quickly. Caching is the single most effective performance tool in system design, and it appears at every layer between the user's screen and the disk.
+A cache is a small, fast store that keeps copies of data that's slow to fetch or compute, so the next request can be answered quickly. It's the most effective performance tool you have, and you'll find one at almost every layer between the user's screen and the disk.
 
 ## Why caching works
 

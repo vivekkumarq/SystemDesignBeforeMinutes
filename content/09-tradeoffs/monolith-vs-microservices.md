@@ -10,7 +10,7 @@
  ]}
 ```
 
-**The short version:** a monolith is one deployable application. It's simple to build, test and run, but harder to scale organisationally as it grows. Microservices split the system into independently deployable services, which helps large teams move independently at the cost of distributed-systems complexity.
+A monolith is one application that you build, test and deploy as a single unit. It's simple to run, but it gets harder to work on as the team grows. Microservices split the system into services that are deployed separately, which lets big teams move independently, at the price of all the problems distributed systems bring.
 
 ## Side by side
 

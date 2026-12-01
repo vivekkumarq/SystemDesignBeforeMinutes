@@ -5,11 +5,11 @@
   {"t": "Fixed order", "tag": "idea", "s": "The parent class fixes the steps: boil water → brew → pour → add extras.", "add": "t"},
   {"t": "Tea fills the gaps", "s": "Tea implements `brew()` as 'steep leaves' and `addExtras()` as 'lemon'.", "go": ["t>tea: brew()", "tea>t: steep leaves", "t>tea: addExtras()", "tea>t: lemon"]},
   {"t": "Coffee fills them differently", "s": "Coffee implements the same two steps its own way.", "go": ["t>cof: brew()", "cof>t: drip coffee", "t>cof: addExtras()", "cof>t: milk + sugar"]},
-  {"t": "Order can't be broken", "tag": "result", "s": "Subclasses can't skip boiling or pour before brewing; only the hooks vary.", "k": "Template method: the skeleton lives in the parent, the details in subclasses."}
+  {"t": "Order can't be broken", "tag": "result", "s": "Subclasses can't skip boiling or pour before brewing; only the hooks vary.", "k": "The parent class owns the outline; subclasses fill in the details."}
  ]}
 ```
 
-**Intent:** define the **skeleton of an algorithm** in a base class, and let subclasses fill in specific steps without changing the overall order.
+A template method fixes the outline of an algorithm in a base class and lets subclasses fill in particular steps, without being able to change the overall order.
 
 **Family:** behavioural.
 

@@ -6,11 +6,11 @@
   {"t": "Gather", "s": "Collect recent posts from friends, groups and pages you follow.", "add": "src", "m": {"Posts left": "5,000"}},
   {"t": "Cheap filter", "s": "A fast model drops obviously uninteresting posts.", "go": "src>light: 5,000", "m": {"Posts left": "500"}},
   {"t": "Expensive ranking", "tag": "idea", "s": "A heavier model predicts how likely you are to like, comment or share each remaining post.", "go": "light>heavy: 500", "m": {"Posts left": "50"}},
-  {"t": "Mix and serve", "tag": "result", "s": "Diversity rules stop one friend filling your screen. The top 20 are shown.", "go": "heavy>feed: 20", "m": {"Posts left": "+20"}, "k": "A ranking funnel: cheap steps on many items, expensive steps on few."}
+  {"t": "Mix and serve", "tag": "result", "s": "Diversity rules stop one friend filling your screen. The top 20 are shown.", "go": "heavy>feed: 20", "m": {"Posts left": "+20"}, "k": "It works like a funnel: cheap checks on lots of posts, expensive ones on just a few."}
  ]}
 ```
 
-**In one line:** when you open the app, the system gathers a few thousand recent candidate posts from your friends, pages and groups (mostly from precomputed or cached sources), scores each with machine-learned predictions of what you'll engage with, and returns the top results, all in a few hundred milliseconds.
+When you open the app, the system collects a few thousand recent posts from your friends, pages and groups, mostly from caches. A model scores each one on how likely you are to engage with it, and you get the top results, all within a few hundred milliseconds.
 
 > [!REAL] A personal newspaper editor
 > Out of thousands of possible stories, an editor picks the 20 you're most likely to read, in order. The ranking funnel is that editor, working in milliseconds.

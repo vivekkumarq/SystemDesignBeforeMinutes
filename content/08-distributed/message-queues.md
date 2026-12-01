@@ -11,7 +11,7 @@
  ]}
 ```
 
-A message queue (or broker) sits between producers and consumers. Producers put messages in; consumers take them out and process them, at their own pace. Queues are how large systems decouple services, absorb spikes and do work asynchronously.
+A message queue sits between the services that create work and the ones that do it. Producers drop messages in; consumers take them out and process them at their own pace. It's how big systems keep services independent, soak up spikes and do slow work in the background.
 
 ## Why use a queue
 

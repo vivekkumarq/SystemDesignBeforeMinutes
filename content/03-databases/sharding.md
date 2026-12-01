@@ -11,7 +11,7 @@
  ]}
 ```
 
-Sharding (horizontal partitioning) splits one large dataset across many databases, called **shards**, so that each holds only part of the rows. It is the main way to scale **writes** and total data size beyond one machine. It is also one of the most expensive decisions you can make, so it should come last on the scaling ladder.
+Sharding splits one big dataset across many databases, called shards, so each one holds only some of the rows. It's the main way to scale writes and total data size past a single machine. It's also one of the most expensive decisions you can make, so leave it until last.
 
 ## Partitioning vocabulary
 

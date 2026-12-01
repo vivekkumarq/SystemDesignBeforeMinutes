@@ -7,7 +7,7 @@
   {"t": "Ride request", "s": "The rider asks for a cab from MG Road.", "go": ["r>gw: pickup MG Road", "gw>match: find driver"]},
   {"t": "Who's nearby?", "s": "Matching asks for free drivers in the pickup cell and its neighbours, then ranks them by ETA.", "go": ["match>loc: free drivers near?", "loc>match: 6 within 2 km"]},
   {"t": "Offer and lock", "tag": "idea", "s": "The best driver gets the offer. They're locked while deciding, so two riders can't get the same driver.", "go": ["match>d: offer (15 s)", "d>match: accept"], "note": {"d": "locked"}},
-  {"t": "Trip starts", "tag": "result", "s": "A trip record is created and moves through states: accepted → arrived → started → completed. The rider sees live location over a WebSocket.", "go": ["match>trip: create trip", "trip>r: driver 3 min away"], "m": {"Driver ETA": "+3 min"}, "k": "Location writes are huge and short-lived: keep them in memory. Trips and payments are durable: keep them in a database."}
+  {"t": "Trip starts", "tag": "result", "s": "A trip record is created and moves through states: accepted → arrived → started → completed. The rider sees live location over a WebSocket.", "go": ["match>trip: create trip", "trip>r: driver 3 min away"], "m": {"Driver ETA": "+3 min"}, "k": "Location updates are huge in number and only matter for seconds, so keep them in memory. Trips and payments must last, so they go in a database."}
  ]}
 ```
 

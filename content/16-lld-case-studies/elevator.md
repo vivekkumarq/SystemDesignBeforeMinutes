@@ -5,7 +5,7 @@
   {"t": "Requests arrive", "s": "People press buttons on floors 6, 3 and 9, in that order, while the lift is at the ground floor.", "add": "ctl car f3 f6 f9", "note": {"ctl": "queue: 6, 3, 9"}},
   {"t": "Sort by direction", "tag": "idea", "s": "Going up, the controller serves requests in floor order, not arrival order (the SCAN algorithm).", "note": {"ctl": "up: 3 → 6 → 9"}},
   {"t": "Up the shaft", "s": "Stop at 3, then 6, then 9.", "go": ["car>f3: stop", "f3>f6: stop", "f6>f9: stop"]},
-  {"t": "Then turn around", "tag": "result", "s": "Only after the last upward stop does it reverse and serve downward calls.", "go": "f9>car: going down", "k": "Like a bus route: finish one direction, then come back. Classes: Elevator, Controller, Request, Direction, a scheduling strategy."}
+  {"t": "Then turn around", "tag": "result", "s": "Only after the last upward stop does it reverse and serve downward calls.", "go": "f9>car: going down", "k": "Think of a bus route: finish one direction, then come back. The classes are Elevator, Controller, Request, Direction and a scheduling strategy."}
  ]}
 ```
 

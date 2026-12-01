@@ -6,11 +6,11 @@
   {"t": "Read-through", "s": "The app only talks to the cache; on a miss the cache loads from the database itself.", "go": ["app>c: get", "c>db: load", "db>c: row", "c>app: value"]},
   {"t": "Write-through", "s": "Writes go to the cache, which writes to the database before saying ok. Always fresh, but writes are slower.", "go": ["app>c: write", "c>db: write", "db>c: ok", "c>app: ok"]},
   {"t": "Write-back", "tag": "problem", "s": "The cache says ok at once and flushes to the database later in batches. Very fast, but a cache crash loses those writes.", "go": ["app>c: write", "c>app: ok", "c>db: batch later"], "note": {"c": "!unsaved writes"}},
-  {"t": "Write-around", "tag": "result", "s": "Writes go straight to the database and skip the cache. Good for data that's rarely read back soon, such as logs.", "go": ["app>db: write", "db>app: ok"], "k": "Most systems: cache-aside for reads + delete the cache key on write."}
+  {"t": "Write-around", "tag": "result", "s": "Writes go straight to the database and skip the cache. Good for data that's rarely read back soon, such as logs.", "go": ["app>db: write", "db>app: ok"], "k": "What most systems actually do: cache-aside for reads, and delete the cached key whenever the data is written."}
  ]}
 ```
 
-A caching strategy answers two questions: **on a read, who loads the cache?** and **on a write, how do the cache and database stay in step?** There are five standard patterns. Most systems use cache-aside for reads, with one of the write patterns chosen per data type.
+Every caching setup has to answer two questions. On a read, who loads the cache? On a write, how do the cache and the database stay in step? There are five standard patterns. Most systems use cache-aside for reads and pick a write pattern for each type of data.
 
 ## Read strategies
 

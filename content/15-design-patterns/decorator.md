@@ -10,7 +10,7 @@
  ]}
 ```
 
-**Intent:** attach extra responsibilities to an object **dynamically**, by wrapping it in objects that share its interface, instead of creating a subclass for every combination.
+A decorator adds behaviour to an object at runtime by wrapping it in another object with the same interface. You stack wrappers instead of writing a subclass for every combination.
 
 **Family:** structural.
 

@@ -11,7 +11,7 @@
  ]}
 ```
 
-An index is a separate data structure that lets the database find rows without reading the whole table, just like the index at the back of a book. The right index can turn a 10-second query into a 1-millisecond one. The wrong ones slow down every write.
+An index lets the database find rows without reading the whole table, the same way the index at the back of a book saves you reading every page. The right index can turn a 10-second query into a 1-millisecond one. The wrong ones quietly slow down every write.
 
 ## Without and with an index
 

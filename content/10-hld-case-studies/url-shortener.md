@@ -7,7 +7,7 @@
   {"t": "Shorten", "s": "Take the next ID, encode it in base 62 (a–z, A–Z, 0–9) and save code → URL.", "go": ["u>api: POST long URL", "api>db: INSERT 4c92 → url", "api>u: /4c92"]},
   {"t": "Popular redirect", "s": "Most clicks are for a few hot links, served from cache.", "go": ["u>api: GET /4c92", "api>c: get", "c>api: hit", "api>u: 302 → long URL"], "m": {"Redirect latency": "+~5 ms"}},
   {"t": "Cold redirect", "s": "A rarely used link misses the cache and is read from the database once.", "go": ["api>c: get", "c>api: miss", "api>db: SELECT", "db>api: url", "api>c: set"], "m": {"Redirect latency": "~20 ms"}},
-  {"t": "301 or 302?", "tag": "result", "s": "`301` lets browsers cache the redirect (fewer hits, no analytics). `302` sends every click through you (analytics, more load).", "k": "Reads outnumber writes ~100:1, so the design is mostly about a fast, cached read path."}
+  {"t": "301 or 302?", "tag": "result", "s": "`301` lets browsers cache the redirect (fewer hits, no analytics). `302` sends every click through you (analytics, more load).", "k": "Reads outnumber writes about 100 to 1, so most of the design effort goes into a fast, cached read path."}
  ]}
 ```
 

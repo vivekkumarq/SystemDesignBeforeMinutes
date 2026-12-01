@@ -11,7 +11,7 @@
  ]}
 ```
 
-When you spread keys across N servers, the obvious formula is `server = hash(key) mod N`. It works perfectly, until N changes. Consistent hashing is the technique that lets you add or remove servers while moving only a small fraction of the keys.
+If you spread keys across N servers, the obvious formula is `server = hash(key) mod N`. It works fine until N changes, and then almost every key moves. Consistent hashing lets you add or remove a server while moving only a small share of the keys.
 
 ## The problem with modulo
 

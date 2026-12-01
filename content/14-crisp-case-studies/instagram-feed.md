@@ -5,11 +5,11 @@
   {"t": "Friend posts", "tag": "idea", "s": "A normal account has a few hundred followers. Copy the post ID into each follower's feed right away (fan-out on write).", "go": ["fr>fo: new post", "fo>feeds: add to 300 feeds"]},
   {"t": "Celebrity posts", "tag": "problem", "s": "Copying into 300 million feeds would take ages and waste space.", "go": "cel>cp: new post", "note": {"cp": "stored once"}},
   {"t": "You open the app", "s": "Your feed is mostly ready. Posts from celebrities you follow are fetched now (fan-out on read).", "go": [["feeds>you: friends' posts", "cp>you: celebrity posts"]]},
-  {"t": "Merge and rank", "tag": "result", "s": "Both lists are merged and ranked for you.", "note": {"you": "+ranked feed"}, "k": "Hybrid fan-out: push for normal accounts, pull for huge ones."}
+  {"t": "Merge and rank", "tag": "result", "s": "Both lists are merged and ranked for you.", "note": {"you": "+ranked feed"}, "k": "It's a hybrid: push posts out for normal accounts, pull them in for huge ones."}
  ]}
 ```
 
-**In one line:** feeds are precomputed: when someone posts, the post ID is pushed into followers' ready-made timelines in an in-memory store, except for celebrities, whose posts are merged in at read time. Scrolling just reads the next page of IDs and fetches cached post details.
+Your feed is mostly built before you open the app. When someone posts, the post ID is pushed into each follower's ready-made timeline in memory. Celebrities are the exception: their posts are mixed in when you load the feed. Scrolling just reads the next page of IDs and fetches cached post details.
 
 > [!REAL] The newspaper delivered to your door
 > For normal accounts, new posts are "delivered" to followers' feeds in advance. A celebrity's posts are like a big-city newspaper: you pick it up at the stall when you open the app.

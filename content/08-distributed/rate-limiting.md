@@ -11,7 +11,7 @@
  ]}
 ```
 
-A rate limiter caps how many requests a client can make in a period of time. It protects services from abuse and overload, enforces fair use and pricing tiers, and controls cost. There are five classic algorithms; each makes a different trade-off between accuracy, burst handling and memory.
+A rate limiter caps how many requests a client can make in a given time. It protects services from abuse and overload, keeps usage fair, backs pricing tiers and keeps costs in check. There are five classic algorithms, and each strikes a different balance between accuracy, handling bursts and memory use.
 
 ## 1. Token bucket
 

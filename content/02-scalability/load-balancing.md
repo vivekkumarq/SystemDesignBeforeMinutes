@@ -12,7 +12,7 @@
  ]}
 ```
 
-A load balancer sits in front of a group of servers and decides which one handles each request. It is what turns "many servers" into "one service" from the user's point of view.
+A load balancer sits in front of a group of servers and picks which one handles each request. To your users, it turns a pile of servers into what looks like one service.
 
 ## What a load balancer does
 

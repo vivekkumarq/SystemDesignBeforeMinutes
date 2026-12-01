@@ -7,11 +7,11 @@
   {"t": "Scale up", "tag": "fix", "s": "**Vertical scaling:** move to a bigger machine with more CPU and RAM. No code changes, so it's the quickest fix.", "go": "u>s: buy", "note": {"s": "+64 cores"}, "m": {"Capacity": "4K req/s"}},
   {"t": "The ceiling", "tag": "problem", "s": "Bigger machines get expensive fast, the biggest one still has a limit, and it is still one box: if it dies, the site dies.", "hot": "s", "note": {"s": "!largest size"}, "m": {"If one box dies": "!site down"}},
   {"t": "Scale out", "tag": "fix", "s": "**Horizontal scaling:** run several ordinary servers behind a load balancer. Need more? Add another box.", "cut": "u-s", "add": "lb s2 s3", "go": ["u>lb: buy", ["lb>s", "lb>s2", "lb>s3"]], "m": {"Capacity": "+12K req/s and growing"}},
-  {"t": "One box dies", "tag": "result", "s": "Server 2 fails. The other two keep serving, so shoppers barely notice.", "down": "s2", "go": ["u>lb", ["lb>s", "lb>s3"]], "m": {"If one box dies": "+still up"}, "k": "Scaling out needs stateless servers: keep sessions and files in shared stores, not on one machine."}
+  {"t": "One box dies", "tag": "result", "s": "Server 2 fails. The other two keep serving, so shoppers barely notice.", "down": "s2", "go": ["u>lb", ["lb>s", "lb>s3"]], "m": {"If one box dies": "+still up"}, "k": "Scaling out only works if servers are stateless, so keep sessions and files in shared stores rather than on one machine."}
  ]}
 ```
 
-A system is scalable if it can handle more work by adding resources, without a redesign and without performance collapsing. There are two ways to add resources, and almost every large system ends up using both.
+A system scales if you can give it more work and more machines without redesigning it and without performance falling off a cliff. There are two ways to add machines, and nearly every big system ends up using both.
 
 ## Vertical scaling: a bigger machine
 

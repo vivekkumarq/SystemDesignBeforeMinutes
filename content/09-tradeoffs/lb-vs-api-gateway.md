@@ -6,11 +6,11 @@
   {"t": "Route by path", "s": "It routes `/orders/...` to the orders service.", "go": "gw>lb1: /orders"},
   {"t": "Balance instances", "tag": "idea", "s": "The load balancer then picks one healthy instance of that service. It knows nothing about users or tokens.", "go": "lb1>o: instance 2"},
   {"t": "Another path", "s": "`/users/...` goes to a different service behind its own balancer.", "go": ["u>gw: GET /users/me", "gw>lb2", "lb2>us: instance 1"]},
-  {"t": "Bad client", "tag": "result", "s": "A client over its quota is stopped at the gateway, before any service spends effort on it.", "go": ["u>gw: request #101", "gw>u!: 429 quota exceeded"], "k": "Gateway = API policy and routing by meaning. Load balancer = spreading traffic across copies. Big systems use both."}
+  {"t": "Bad client", "tag": "result", "s": "A client over its quota is stopped at the gateway, before any service spends effort on it.", "go": ["u>gw: request #101", "gw>u!: 429 quota exceeded"], "k": "The gateway applies API rules and routes by what a request means. The load balancer spreads traffic across copies. Big systems have both."}
  ]}
 ```
 
-**The short version:** a load balancer spreads traffic across instances of a service. An API gateway is the front door to many services and handles API concerns such as authentication, rate limiting and routing. Large systems use both, usually gateway behind or alongside load balancers.
+A load balancer spreads traffic across copies of one service. An API gateway is the front door to many services and deals with API concerns such as login checks, rate limits and routing. Big systems use both, usually with the gateway behind or alongside the load balancers.
 
 ## Side by side
 

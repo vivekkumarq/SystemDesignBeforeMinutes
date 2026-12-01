@@ -6,11 +6,11 @@
   {"t": "Passes it on", "s": "The L4 balancer spreads connections across a fleet of L7 balancers. Big sites often stack the two.", "go": ["u>l4", "l4>l7: bytes"]},
   {"t": "L7: reads HTTP", "tag": "idea", "s": "A **layer 7** balancer decrypts TLS and reads the HTTP request: path, headers, cookies.", "go": "l4>l7", "note": {"l7": "sees /api/orders"}},
   {"t": "Route by path", "s": "`/api/...` goes to the API servers.", "go": ["l7>api: /api/orders", "api>l7: JSON"]},
-  {"t": "Route by type", "tag": "result", "s": "`/images/...` goes to a separate image fleet, sized and cached differently.", "go": ["l7>img: /images/1.jpg", "img>l7: JPEG"], "k": "L4 = fast, blind, by connection. L7 = smarter routing, TLS, auth and caching, at more CPU per request."}
+  {"t": "Route by type", "tag": "result", "s": "`/images/...` goes to a separate image fleet, sized and cached differently.", "go": ["l7>img: /images/1.jpg", "img>l7: JPEG"], "k": "An L4 balancer is fast but blind: it only sees connections. An L7 balancer can route smartly, handle TLS, check logins and cache, but it spends more CPU on every request."}
  ]}
 ```
 
-"Put a load balancer in front" is only half an answer. Load balancers differ in **which network layer** they work at, **where** they run and **how** they are deployed, and each kind fits different jobs.
+Saying "put a load balancer in front" is only half an answer. Load balancers differ in which network layer they work at, where they run and how they're deployed, and each kind suits different jobs.
 
 ## Layer 4 vs Layer 7
 

@@ -6,11 +6,11 @@
   {"t": "You comment", "s": "Your comment is written to the leader.", "go": ["u>l: 'Congrats!'", "l>u: saved"]},
   {"t": "Strong read", "tag": "idea", "s": "**Strong consistency:** your friend's read goes to the leader (or a quorum), so they're guaranteed to see it.", "go": ["f>l: comments?", "l>f: includes yours"], "m": {"Read latency": "40 ms"}},
   {"t": "Eventual read", "tag": "problem", "s": "**Eventual consistency:** the read goes to a nearby follower that hasn't caught up yet.", "go": ["f>r: comments?", "r>f!: not there yet"], "m": {"Read latency": "+8 ms"}},
-  {"t": "Caught up", "tag": "result", "s": "Milliseconds later the follower syncs and the comment appears.", "go": ["l>r: replicate", "f>r: comments?", "r>f: includes yours"], "k": "Strong = always latest, slower and less available. Eventual = fast and available, briefly stale. Bank balance: strong. Like counts: eventual."}
+  {"t": "Caught up", "tag": "result", "s": "Milliseconds later the follower syncs and the comment appears.", "go": ["l>r: replicate", "f>r: comments?", "r>f: includes yours"], "k": "Strong consistency always shows the latest value but is slower and less available. Eventual consistency is fast and available but briefly stale. Use strong for a bank balance, eventual for like counts."}
  ]}
 ```
 
-**The short version:** strong consistency means every read sees the latest write, at the cost of latency and availability. Eventual consistency means replicas converge over time, which gives speed and availability at the cost of temporarily stale reads.
+With strong consistency, every read sees the latest write, but you pay for it in latency and availability. With eventual consistency, the copies catch up with each other over time: you get speed and availability, and now and then a slightly old answer.
 
 ## Side by side
 

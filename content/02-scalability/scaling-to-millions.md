@@ -12,7 +12,7 @@
  ]}
 ```
 
-The best way to understand how large systems are built is to watch one grow. Here is the typical path a web application takes from its first user to tens of millions, and the reason for each step. In an interview, this story is a strong answer to "how would you scale this?".
+The easiest way to understand big systems is to watch one grow. Here's the usual path a web app takes from its first user to tens of millions, and why each step happens. In an interview, telling this story is a strong answer to "how would you scale this?"
 
 ## Stage 1: one server (≈ 0 – 1,000 users)
 

@@ -11,7 +11,7 @@
  ]}
 ```
 
-Most outages are caused by changes. A deployment strategy decides how a new version replaces the old one, and therefore how many users a bad release can hurt and how quickly you can undo it.
+Most outages start with a change. Your deployment strategy decides how a new version replaces the old one, and so how many users a bad release can hurt and how fast you can undo it.
 
 ## Recreate (big bang)
 

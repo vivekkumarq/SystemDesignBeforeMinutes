@@ -10,7 +10,7 @@
  ]}
 ```
 
-"NoSQL" is a loose label for databases that do not use the relational table model. They usually give up joins, rich transactions or a fixed schema in exchange for horizontal scalability, flexibility or speed on a specific access pattern. There are four main families, and each fits a different shape of data.
+"NoSQL" is a loose name for databases that don't use relational tables. They usually give up joins, rich transactions or a fixed schema, and in return get easier horizontal scaling, more flexibility or raw speed for one access pattern. There are four main families, and each suits a different shape of data.
 
 ## 1. Key-value stores
 

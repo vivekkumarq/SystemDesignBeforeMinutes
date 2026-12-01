@@ -11,7 +11,7 @@
  ]}
 ```
 
-When a user opens a web page, a lot happens before your code runs: name lookups, connection setup, encryption, routing across many networks. Knowing this path lets you reason about latency, choose protocols, and explain where things can fail.
+When someone opens a web page, a lot happens before your code even runs: name lookups, connection setup, encryption, routing across many networks. Knowing that path helps you reason about latency, pick protocols and explain where things can go wrong.
 
 ## The layers, practically
 

@@ -1,4 +1,4 @@
-Reading designs builds recognition. Producing designs builds skill, and interviews test production. These labs make you design first and compare second.
+Reading designs teaches you to recognise them. Producing designs builds the actual skill, and interviews test the producing. These labs make you design first and compare afterwards.
 
 ## How each lab works
 

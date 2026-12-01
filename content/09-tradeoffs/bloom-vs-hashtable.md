@@ -11,7 +11,7 @@
  ]}
 ```
 
-**The short version:** a hash table answers "is X in the set?" exactly, but stores every element. A Bloom filter answers "**definitely not** in the set" or "**probably** in the set" using a tiny fraction of the memory. It can have false positives, but never false negatives.
+A hash table can tell you exactly whether X is in the set, but it has to store every element. A Bloom filter uses a tiny fraction of the memory and answers either "definitely not" or "probably yes". It can be wrong about a yes, but never about a no.
 
 ## How a Bloom filter works
 

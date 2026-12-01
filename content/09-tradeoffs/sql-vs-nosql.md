@@ -10,7 +10,7 @@
  ]}
 ```
 
-**The short version:** choose SQL when your data is relational and correctness across records matters; choose NoSQL when you need massive scale or flexibility for simple, well-known access patterns. Many systems use both.
+Pick SQL when your data is relational and correctness across records matters. Pick NoSQL when you need huge scale or flexibility, and your access patterns are simple and well known. Plenty of systems use both.
 
 ## Side by side
 

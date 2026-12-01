@@ -10,7 +10,7 @@
  ]}
 ```
 
-Services and clients have to talk to each other. The choice of **how** (request/response or events, synchronous or asynchronous, which protocol) shapes latency, coupling and failure behaviour more than almost any other decision.
+Services and clients have to talk somehow. Whether they use requests or events, whether they wait for answers, and which protocol they pick shape latency, coupling and failure behaviour more than almost any other decision.
 
 ## Synchronous vs asynchronous communication
 

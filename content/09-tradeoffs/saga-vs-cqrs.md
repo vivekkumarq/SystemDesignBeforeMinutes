@@ -6,11 +6,11 @@
   {"t": "CQRS: views", "s": "Events update read models shaped for each screen, so queries are fast and simple.", "go": ["ev>r: update 'my orders'", "c>r: my orders?", "r>c: ready-made view"]},
   {"t": "Saga: across services", "tag": "idea", "s": "A **saga** is about a business process across services: the same event triggers the next step elsewhere.", "go": ["ev>inv: reserve stock", "inv>ev: StockReserved"]},
   {"t": "Saga: undo", "tag": "problem", "s": "If a later step fails, compensating events undo earlier ones.", "go": ["inv>ev!: OutOfStock", "ev>w: cancel order"]},
-  {"t": "Not either/or", "tag": "result", "s": "CQRS answers 'how do I read and write efficiently?'. Sagas answer 'how do I keep several services consistent?'. They often appear together.", "k": "CQRS = separate read/write models. Saga = multi-step transaction with compensations."}
+  {"t": "Not either/or", "tag": "result", "s": "CQRS answers 'how do I read and write efficiently?'. Sagas answer 'how do I keep several services consistent?'. They often appear together.", "k": "CQRS splits the read side from the write side. A saga runs a multi-step transaction with an undo for each step."}
  ]}
 ```
 
-**The short version:** these patterns are not alternatives; they solve different problems. A **saga** keeps a multi-service *write* (a business transaction) consistent through local transactions and compensations. **CQRS** separates the *write model* from *read models* so each can be optimised independently. They are often used together.
+These two aren't alternatives; they solve different problems. A saga keeps a business transaction that spans several services consistent, using local transactions and undo steps. CQRS separates the model you write to from the models you read from, so each can be tuned on its own. You'll often see them together.
 
 ## What each solves
 

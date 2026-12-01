@@ -11,7 +11,7 @@
  ]}
 ```
 
-Cache invalidation means removing or updating cached data when the source changes, so users do not see stale values for longer than you can tolerate. It is famously one of the hard problems in computer science because it combines timing, distributed state and race conditions.
+Cache invalidation means removing or updating cached data when the original changes, so users don't see old values for longer than you can live with. It has a reputation as one of the genuinely hard problems in computing, because it mixes timing, data spread over many machines and race conditions.
 
 ## The core tension
 

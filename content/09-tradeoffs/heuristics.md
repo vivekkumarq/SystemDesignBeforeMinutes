@@ -10,7 +10,7 @@
  ]}
 ```
 
-Trade-off questions don't have a right answer to memorise. They test whether you can reason from requirements to a choice and say what you're giving up. These rules of thumb make that reasoning fast and visible.
+Trade-off questions don't have an answer you can memorise. They check whether you can go from requirements to a choice and say what you're giving up. These rules of thumb make that reasoning quick, and easy for the interviewer to follow.
 
 ## The universal method
 

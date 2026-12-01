@@ -11,7 +11,7 @@
  ]}
 ```
 
-A system design interview is a 45–60 minute conversation in which you and the interviewer build a large system together on a whiteboard. There is no single correct answer. What is being graded is **how you think**: how you clarify a vague problem, how you break it down, which trade-offs you notice and how clearly you explain them.
+A system design interview is a 45–60 minute conversation where you and the interviewer sketch a large system together. There's no single right answer. What's being judged is how you think: how you pin down a vague problem, break it into pieces, spot the trade-offs and explain them clearly.
 
 ## Why companies run this round
 

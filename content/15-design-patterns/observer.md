@@ -8,7 +8,7 @@
  ]}
 ```
 
-**Intent:** when one object (the **subject**) changes, automatically notify all the objects that depend on it (the **observers**), without the subject knowing who they are.
+With observer, when one object (the subject) changes, every object that depends on it (the observers) is told automatically, and the subject doesn't need to know who they are.
 
 **Family:** behavioural. Also called publish–subscribe at the object level.
 

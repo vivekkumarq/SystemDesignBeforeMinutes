@@ -10,7 +10,7 @@
  ]}
 ```
 
-A good API is easy to use correctly, hard to use incorrectly and able to evolve without breaking clients. This lesson covers the design rules and the architectural patterns that come up in interviews.
+A good API is easy to use correctly, hard to misuse, and able to change without breaking the apps that depend on it. Here are the design rules, and the bigger patterns that come up in interviews.
 
 ## Resource-oriented REST design
 

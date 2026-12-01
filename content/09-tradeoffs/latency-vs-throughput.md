@@ -6,11 +6,11 @@
   {"t": "One at a time", "s": "Each event is written as soon as it arrives. Quick for each event, but every write pays the full round trip.", "go": ["src>proc: event", "proc>db: INSERT 1", "db>proc: ok"], "m": {"Latency per event": "5 ms", "Throughput": "200 / s"}},
   {"t": "Batch of 100", "tag": "idea", "s": "Wait up to 100 ms, then write 100 events in one go. Each event may wait longer, but far more get through.", "go": [["src>proc", "src>proc", "src>proc"], "proc>db: INSERT 100", "db>proc: ok"], "m": {"Latency per event": "!up to 100 ms", "Throughput": "+10,000 / s"}},
   {"t": "Overload", "tag": "problem", "s": "If events arrive faster than you can write them, a queue builds and latency shoots up for everyone.", "note": {"proc": "!queue growing"}, "m": {"Latency per event": "!seconds"}},
-  {"t": "Pick a target", "tag": "result", "s": "User-facing calls want low latency; analytics pipelines want high throughput. Set the batch size from the latency you can accept.", "k": "Latency = time for one. Throughput = how many per second. Batching and queuing raise one at the cost of the other."}
+  {"t": "Pick a target", "tag": "result", "s": "User-facing calls want low latency; analytics pipelines want high throughput. Set the batch size from the latency you can accept.", "k": "Latency is the time for one request; throughput is how many you get through each second. Batching and queueing raise one at the cost of the other."}
  ]}
 ```
 
-**The short version:** latency is how long one request takes; throughput is how many requests you finish per second. Techniques that raise throughput (batching, queueing, high utilisation) often raise latency, and the reverse.
+Latency is how long one request takes. Throughput is how many requests you finish each second. The tricks that raise throughput, like batching, queueing and keeping machines busy, usually raise latency too, and the other way round.
 
 ## An analogy
 

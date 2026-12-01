@@ -10,7 +10,7 @@
  ]}
 ```
 
-If DNS fails, your service is unreachable even when every server is healthy. DNS is therefore both a security target and a critical dependency. This lesson covers the attacks, the defences and how large organisations run DNS reliably.
+If DNS goes down, nobody can reach your service, even with every server healthy. That makes DNS a favourite target for attackers and something you can't afford to lose. Here are the attacks, the defences, and how big organisations keep DNS running.
 
 ## Threats
 

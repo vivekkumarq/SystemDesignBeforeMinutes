@@ -5,7 +5,7 @@
   {"t": "Who do you follow?", "s": "FeedService gets your followee list.", "go": ["u>fs: my feed", "fs>fg: following of user 7", "fg>fs: 180 accounts"]},
   {"t": "Recent posts", "s": "Fetch recent posts for those accounts, newest first.", "go": ["fs>posts: recent by 180 authors", "posts>fs: 400 posts"]},
   {"t": "First page", "tag": "idea", "s": "Return 20 posts plus a cursor pointing after the 20th.", "go": ["fs>cur: after post 9182", "fs>u: 20 posts + cursor"]},
-  {"t": "Scroll", "tag": "result", "s": "The next request sends the cursor back and gets the next 20, even if new posts arrived meanwhile.", "go": ["u>fs: next (cursor)", "fs>u: 20 more"], "k": "Classes: User, Post, FeedService, a ranking strategy and cursor-based pagination."}
+  {"t": "Scroll", "tag": "result", "s": "The next request sends the cursor back and gets the next 20, even if new posts arrived meanwhile.", "go": ["u>fs: next (cursor)", "fs>u: 20 more"], "k": "You'll need User, Post and FeedService classes, a ranking strategy and cursor-based pagination."}
  ]}
 ```
 

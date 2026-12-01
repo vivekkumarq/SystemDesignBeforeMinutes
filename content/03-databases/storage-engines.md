@@ -11,7 +11,7 @@
  ]}
 ```
 
-Underneath every database is a storage engine that decides how bytes are laid out on disk. Two designs dominate: **B-trees**, which update data in place, and **LSM trees**, which only ever append. The choice explains why some databases excel at reads and others at writes.
+Under every database sits a storage engine that decides how bytes are laid out on disk. Two designs dominate: B-trees, which update data in place, and LSM trees, which only ever append. That one choice explains why some databases are great at reads and others at writes.
 
 ## Why disk layout matters
 

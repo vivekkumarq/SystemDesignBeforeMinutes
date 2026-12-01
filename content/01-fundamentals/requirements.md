@@ -8,11 +8,11 @@
   {"t": "Fast", "s": "**Non-functional** requirements say *how well*. Messages should arrive in well under a second.", "go": ["a>s: Lunch?", "s>b: Lunch?"], "m": {"Delivery time": "+< 200 ms"}},
   {"t": "Never lost", "s": "Durability: the message is saved before Asha gets her single tick, so a crash can't lose it.", "go": ["a>s: Running late", "s>db: save", "db>s: stored", "s>a: ✓"], "m": {"Messages lost": "+0"}},
   {"t": "Bilal offline", "tag": "problem", "s": "Bilal's phone is off. Availability and durability mean the message waits safely.", "down": "b", "go": ["s>b!: offline"], "note": {"db": "1 waiting"}},
-  {"t": "Delivered later", "tag": "result", "s": "When Bilal comes back online, the waiting message is delivered.", "up": "b", "go": ["db>s: pending", "s>b: Running late"], "k": "Functional = features. Non-functional = speed, scale, availability, durability, security. Ask about both before drawing anything."}
+  {"t": "Delivered later", "tag": "result", "s": "When Bilal comes back online, the waiting message is delivered.", "up": "b", "go": ["db>s: pending", "s>b: Running late"], "k": "Functional requirements are the features. Non-functional ones are about how well it works: speed, scale, uptime, not losing data, security. Ask about both before you draw anything."}
  ]}
 ```
 
-Every design starts by agreeing on what you are building. Requirements come in two kinds, and both shape the architecture, but the second kind usually shapes it more.
+Before designing anything, agree on what you're building. Requirements come in two kinds. Both shape the architecture, but the second kind, the "how well" list, usually shapes it more.
 
 ## Functional requirements: what the system does
 

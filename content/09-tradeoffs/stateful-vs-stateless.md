@@ -10,7 +10,7 @@
  ]}
 ```
 
-**The short version:** a stateless service keeps nothing about clients between requests, so any instance can serve any request and scaling is easy. A stateful service remembers things locally, which is sometimes necessary and often faster, but makes scaling, failover and deploys harder.
+A stateless service remembers nothing about a client between requests, so any copy can handle any request and scaling is easy. A stateful service keeps things locally. Sometimes that's necessary and often it's faster, but it makes scaling, failover and deploys harder.
 
 ## Side by side
 

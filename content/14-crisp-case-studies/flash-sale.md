@@ -11,7 +11,7 @@
  ]}
 ```
 
-**In one line:** most traffic is absorbed before it reaches the core: pages are cached at the edge, users pass through a virtual waiting room, stock is decremented atomically in memory, and orders are processed asynchronously from a queue, so the database only ever sees a controlled trickle.
+Most of the traffic is stopped before it reaches the core. Pages come from the edge, buyers wait in a virtual queue, stock is counted down in memory, and orders are processed from a queue. The database only ever sees a steady trickle.
 
 > [!REAL] Crowd control at a stadium gate
 > Police don't let 50,000 fans rush one door; they use barricades, queues and tickets checked in batches. The waiting room, cache and queue in a flash sale are those barricades.

@@ -6,11 +6,11 @@
   {"t": "Smart routing", "s": "Exchanges route by rules (topic, headers), and there are priorities and per-message delays. Good for job queues.", "note": {"rmq": "routing key: email.*"}},
   {"t": "Kafka: append to a log", "tag": "idea", "s": "Kafka appends the event to a partitioned log and keeps it for days.", "go": "p>kf: order.placed"},
   {"t": "Many readers", "s": "Each consumer group reads the same events at its own pace, and can rewind to replay.", "go": [["kf>a1: offset 900", "kf>a2: offset 450"]]},
-  {"t": "Choose", "tag": "result", "s": "Work to be done once by someone: RabbitMQ. Facts many systems react to, with replay and very high throughput: Kafka.", "k": "Queue = messages are consumed and removed. Log = messages are retained and read by offset."}
+  {"t": "Choose", "tag": "result", "s": "Work to be done once by someone: RabbitMQ. Facts many systems react to, with replay and very high throughput: Kafka.", "k": "In a queue, a message is consumed and then it's gone. In a log, messages stay put and each reader keeps track of where it is."}
  ]}
 ```
 
-**The short version:** Kafka is a distributed, durable **log** built for high-throughput event streams, replay and many independent consumers. RabbitMQ is a **message broker** built for flexible routing and per-message work distribution. Both can do the other's job in a pinch, but each shines in its own lane.
+Kafka is a durable, distributed log built for high-volume event streams, replay and lots of independent readers. RabbitMQ is a message broker built for flexible routing and handing out individual jobs. Each can do the other's job at a push, but each is happiest doing its own.
 
 ## Side by side
 

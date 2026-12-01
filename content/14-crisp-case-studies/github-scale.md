@@ -9,7 +9,7 @@
  ]}
 ```
 
-**In one line:** repositories are spread across many storage servers, each replicated to several machines with a consensus-style write protocol; metadata such as issues and pull requests lives in sharded relational databases; and heavy work (CI, search indexing, notifications) runs asynchronously in job queues.
+Repositories live on lots of storage servers, and each one is copied to several machines with a voting-style write. Issues, pull requests and other metadata sit in sharded relational databases. Heavy work like CI, search indexing and notifications runs in the background from job queues.
 
 > [!REAL] A library with two kinds of records
 > The books themselves (Git repositories) are stored on many shelves with copies. The catalogue cards (issues, pull requests, users) live in a separate, carefully indexed register.

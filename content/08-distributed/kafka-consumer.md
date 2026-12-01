@@ -10,7 +10,7 @@
  ]}
 ```
 
-Consumer configuration decides whether messages are lost or duplicated, how fast a group processes data, and how often it stalls in rebalances. These five settings matter most.
+How you configure a consumer decides whether messages get lost or duplicated, how fast the group gets through its data, and how often it stalls in rebalances. These five settings matter most.
 
 ## 1. `group.id`: who shares the work
 

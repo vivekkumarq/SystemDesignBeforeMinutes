@@ -11,7 +11,7 @@
  ]}
 ```
 
-More and more design interviews include a system built around machine learning or large language models (LLMs): a support chatbot, semantic search, recommendations, document Q&A. You don't need to be an ML researcher, but you do need the vocabulary and an idea of what each piece costs. Here are the terms in plain language.
+More and more design interviews include something built on machine learning or large language models (LLMs): a support chatbot, semantic search, recommendations, Q&A over documents. You don't need to be an ML researcher, but you do need the vocabulary and a sense of what each piece costs. Here are the terms in plain words.
 
 ## Models and training
 

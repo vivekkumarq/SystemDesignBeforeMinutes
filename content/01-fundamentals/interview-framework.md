@@ -11,7 +11,7 @@
  ]}
 ```
 
-Interviewers can tell within ten minutes whether a candidate has a method. A method keeps you calm, makes sure you cover what is graded and leaves time for the deep dives where seniority shows. Here is one that works for almost any "design X" question.
+Within ten minutes, an interviewer can usually tell whether you have a plan. Having one keeps you calm, makes sure you cover what's being marked, and leaves time for the deep dives where seniority shows. Here's a plan that works for almost any "design X" question.
 
 ## The six steps
 

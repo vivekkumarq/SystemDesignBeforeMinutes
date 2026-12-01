@@ -9,7 +9,7 @@
  ]}
 ```
 
-**Intent:** construct a complex object **step by step**, keeping the final object readable to create, valid and (usually) immutable.
+A builder creates a complicated object one step at a time. The calling code stays readable, the finished object is checked before it exists, and it's usually immutable afterwards.
 
 **Family:** creational.
 

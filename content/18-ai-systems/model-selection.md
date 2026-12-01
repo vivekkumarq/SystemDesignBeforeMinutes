@@ -7,11 +7,11 @@
   {"t": "Confident", "s": "The check passes, so the cheap answer is returned.", "go": ["sm>chk: answer", "chk>u: ✓"], "m": {"Average cost": "+low"}},
   {"t": "Hard request", "tag": "problem", "s": "A tricky multi-step question goes to the small model first, but the check scores it as low confidence.", "go": ["u>rt: hard", "rt>sm: answer", "sm>chk!: low confidence"]},
   {"t": "Escalate", "tag": "fix", "s": "The same question is passed to the large model.", "go": ["chk>lg: escalate", "lg>u: good answer"]},
-  {"t": "Net effect", "tag": "result", "s": "Most traffic stays on the small model, and quality holds on the hard cases.", "m": {"Average cost": "+60% cheaper than all-large"}, "k": "Route by difficulty: a cascade of small → large models, guarded by evals."}
+  {"t": "Net effect", "tag": "result", "s": "Most traffic stays on the small model, and quality holds on the hard cases.", "m": {"Average cost": "+60% cheaper than all-large"}, "k": "Route by difficulty: try a small model first and move up to a large one only when the checks say you need to."}
  ]}
 ```
 
-"Which model should we use?" is a system design question: it trades quality against latency, cost, privacy and operational effort. This lesson gives you a way to choose and to serve models sensibly.
+"Which model should we use?" is really a system design question. You're trading quality against latency, cost, privacy and how much work it is to run. Here's a way to choose, and to serve models sensibly.
 
 ## Kinds of models you might use
 

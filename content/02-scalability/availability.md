@@ -7,11 +7,11 @@
   {"t": "App A crashes", "tag": "problem", "s": "App A stops answering health checks.", "down": "a", "go": "lb>a!: timeout"},
   {"t": "Fail over", "tag": "fix", "s": "The balancer sends everything to App B within seconds. Users just see a slightly slower page.", "go": ["u>lb", "lb>b", "b>p"]},
   {"t": "Database dies", "tag": "problem", "s": "Now the primary database fails. Writes start erroring.", "down": "p", "go": "b>p!: write failed"},
-  {"t": "Promote replica", "tag": "fix", "s": "The replica is promoted to primary and the app points at it. Some setups do this automatically in under a minute.", "add": "b-r", "go": ["b>r: write", "r>b: ok"], "note": {"r": "+new primary"}, "m": {"Availability": "+99.99%", "Downtime per year": "+53 minutes"}, "k": "High availability = no single point of failure. Every box has a spare and something that notices failure."}
+  {"t": "Promote replica", "tag": "fix", "s": "The replica is promoted to primary and the app points at it. Some setups do this automatically in under a minute.", "add": "b-r", "go": ["b>r: write", "r>b: ok"], "note": {"r": "+new primary"}, "m": {"Availability": "+99.99%", "Downtime per year": "+53 minutes"}, "k": "High availability really means no single point of failure. Every box has a spare, and something is watching for failures."}
  ]}
 ```
 
-Everything fails eventually: disks, servers, network links, whole data centres, and most often, deployments. **High availability** is about keeping the service usable anyway. **Fault tolerance** is the set of techniques that make that possible.
+Everything breaks sooner or later: disks, servers, network links, whole data centres, and most often your own deployments. High availability means people can keep using the service anyway. Fault tolerance is the toolbox that gets you there.
 
 ## Availability in numbers
 

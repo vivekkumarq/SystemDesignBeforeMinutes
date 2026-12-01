@@ -11,7 +11,7 @@
  ]}
 ```
 
-A fast, scalable API is designed in, then **proved** by measurement. This lesson covers the performance techniques that matter most and the observability you need to know whether they are working.
+You design an API to be fast, then prove it with measurements. Here are the performance techniques that matter most, and the monitoring you need to know whether they're working.
 
 ## Making APIs fast
 

@@ -6,7 +6,7 @@
   {"t": "Arrive", "s": "The entry gate reads the vehicle type: car.", "go": "car>gate: car arrives", "m": {"Free car spots on F2": "37"}},
   {"t": "Find a spot", "tag": "idea", "s": "ParkingLot asks its floors for a free spot of the right size, using a 'nearest first' strategy.", "go": ["gate>lot: find car spot", "lot>spot: F2-14 free"]},
   {"t": "Claim it", "s": "The spot is marked taken atomically so two gates can't hand it out twice. A ticket is issued.", "go": ["spot>lot: occupied", "lot>gate: ticket T-883"], "m": {"Free car spots on F2": "36"}},
-  {"t": "Leave and pay", "tag": "result", "s": "At exit, a pricing strategy computes the fee from the duration, and the spot is freed.", "go": ["car>exit: ticket T-883", "exit>lot: 2h 10m → ₹80", "lot>spot: free"], "m": {"Free car spots on F2": "+37"}, "k": "Classes: ParkingLot, Floor, Spot (by size), Ticket, Gate, PricingStrategy."}
+  {"t": "Leave and pay", "tag": "result", "s": "At exit, a pricing strategy computes the fee from the duration, and the spot is freed.", "go": ["car>exit: ticket T-883", "exit>lot: 2h 10m → ₹80", "lot>spot: free"], "m": {"Free car spots on F2": "+37"}, "k": "The classes you'll need: ParkingLot, Floor, Spot (by size), Ticket, Gate and a PricingStrategy."}
  ]}
 ```
 

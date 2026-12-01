@@ -9,7 +9,7 @@
  ]}
 ```
 
-**Intent:** ensure a class has exactly **one instance** and provide a global point of access to it.
+A singleton makes sure a class has exactly one instance and gives everyone a way to reach it.
 
 **Family:** creational.
 

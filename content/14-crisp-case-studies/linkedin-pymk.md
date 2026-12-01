@@ -9,7 +9,7 @@
  ]}
 ```
 
-**In one line:** "People You May Know" is mostly **precomputed**: batch graph jobs find friends-of-friends and other signals, a model scores the candidates, and each user's top suggestions are stored ready to serve, then lightly refreshed by real-time events such as a new connection.
+"People You May Know" is mostly worked out in advance. Batch jobs find friends of friends and other signals, a model scores them, and your top suggestions are stored ready to show. Real-time events, like a new connection, nudge the list in between.
 
 > [!REAL] The matchmaker's list prepared in advance
 > A family matchmaker doesn't start researching when you call; they've already prepared a shortlist. PYMK is mostly a shortlist computed overnight.

@@ -11,7 +11,7 @@
  ]}
 ```
 
-Caches fail in a few recurring, well-known ways. Each one can turn a cache from a performance aid into the cause of an outage. Interviewers love these because they show whether you have run a cache under real load.
+Caches tend to fail in the same handful of ways, and each one can turn a speed-up into the cause of an outage. Interviewers love asking about them, because your answers show whether you've run a cache under real traffic.
 
 ## 1. Cache stampede (thundering herd / dog-piling)
 

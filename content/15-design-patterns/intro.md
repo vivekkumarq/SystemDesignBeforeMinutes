@@ -5,11 +5,11 @@
   {"t": "Creational", "tag": "idea", "s": "**How objects get built.** A factory hands the checkout the right payment object (card, UPI, cash) without the checkout knowing the class.", "go": "cr>app: new UpiPayment()"},
   {"t": "Structural", "tag": "idea", "s": "**How pieces fit together.** An adapter makes an old SMS vendor's API look like the interface the app expects.", "go": "st>app: SmsSender ← adapter"},
   {"t": "Behavioural", "tag": "idea", "s": "**How objects talk.** When an order ships, an observer setup notifies email, SMS and analytics without the order code knowing them.", "go": "app>be: order shipped → notify all"},
-  {"t": "Why bother", "tag": "result", "s": "Patterns are shared names for proven shapes. Saying 'use a strategy here' explains a design in three words.", "k": "Creational = building, structural = connecting, behavioural = communicating."}
+  {"t": "Why bother", "tag": "result", "s": "Patterns are shared names for proven shapes. Saying 'use a strategy here' explains a design in three words.", "k": "Creational patterns are about building objects, structural ones about connecting them, and behavioural ones about how they talk."}
  ]}
 ```
 
-A design pattern is a named, reusable solution to a problem that keeps coming up in object-oriented design. Patterns are not libraries you install. They are shapes of code that experienced developers recognise, and the names let a team say "use a strategy here" instead of explaining the structure from scratch.
+A design pattern is a named, reusable answer to a problem that keeps turning up in object-oriented code. It isn't a library you install. It's a shape of code that experienced developers recognise, and the name lets a team say "use a strategy here" instead of explaining the whole structure.
 
 ## Why they matter in interviews
 
