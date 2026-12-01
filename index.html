@@ -17,7 +17,7 @@
     var d = document.documentElement, g = function (k) { var v = localStorage.getItem(k); return v && JSON.parse(v); };
     if (g('sd.theme')) d.dataset.theme = g('sd.theme');
     if (g('sd.font')) d.dataset.font = g('sd.font');
-    if (g('sd.size')) d.style.setProperty('--fs', g('sd.size') + 'px');
+    if (g('sd.text')) d.dataset.text = g('sd.text');
   } catch (e) {}
 </script>
 </head>
@@ -55,7 +55,7 @@
   <b>Display</b>
   <div class="seg-row"><span>Font</span><div class="seg" data-set="font"><button type="button" data-v="mono" class="f-mono">Mono</button><button type="button" data-v="sans" class="f-sans">Sans</button></div></div>
   <div class="seg-row"><span>Theme</span><div class="seg" data-set="theme"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
-  <div class="seg-row"><span>Text size</span><div class="seg" data-set="size"><button type="button" data-v="-1" aria-label="Smaller text">A−</button><output id="sizeOut">17</output><button type="button" data-v="1" aria-label="Larger text">A+</button></div></div>
+  <div class="size-row"><span>Text size</span><div class="seg sizes" data-set="text"><button type="button" data-v="s"><i style="--a:.8rem">A</i>Small</button><button type="button" data-v="m"><i style="--a:1rem">A</i>Default</button><button type="button" data-v="l"><i style="--a:1.2rem">A</i>Large</button><button type="button" data-v="xl"><i style="--a:1.4rem">A</i>X-Large</button></div></div>
 </div>
 
 <dialog class="palette" id="palette" aria-label="Search the course">

@@ -43,23 +43,14 @@
   // ---------- Display: theme, font, text size ----------
   const root = document.documentElement;
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-  let size = store.get('sd.size', 17);
   function paintDisplay() {
-    const now = { font: root.dataset.font || 'mono', theme: isDark() ? 'dark' : 'light' };
-    $$('.seg[data-set="font"] button, .seg[data-set="theme"] button').forEach((b) => b.setAttribute('aria-pressed', String(now[b.parentElement.dataset.set] === b.dataset.v)));
-    $('#sizeOut').textContent = size;
+    const now = { font: root.dataset.font || 'mono', theme: isDark() ? 'dark' : 'light', text: root.dataset.text || 'm' };
+    $$('.seg[data-set] button').forEach((b) => b.setAttribute('aria-pressed', String(now[b.parentElement.dataset.set] === b.dataset.v)));
   }
   function setDisplay(what, v) {
-    if (what === 'size') {
-      size = Math.min(21, Math.max(13, size + +v));
-      root.style.setProperty('--fs', size + 'px');
-      store.set('sd.size', size);
-    } else {
-      // Mermaid bakes colours and font into the SVG, so diagrams are drawn again with the new look.
-      smooth(() => { root.dataset[what] = v; paintDisplay(); redrawDiagrams(); });
-      store.set('sd.' + what, v);
-    }
-    paintDisplay();
+    // Mermaid bakes colours, font and text size into the SVG, so diagrams are drawn again with the new look.
+    smooth(() => { root.dataset[what] = v; paintDisplay(); redrawDiagrams(); });
+    store.set('sd.' + what, v);
   }
   $('#themeToggle').onclick = () => setDisplay('theme', isDark() ? 'light' : 'dark');
   $('#displayMenu').onclick = (e) => { const b = e.target.closest('.seg button'); if (b) setDisplay(b.parentElement.dataset.set, b.dataset.v); };
@@ -135,7 +126,7 @@
     const c = (k) => v(`--p${[0, 1, 2, 3, 5, 6, 4, 7][(ci + k) % 8]}`);
     const S = v('--surface'), I = v('--ink');
     return {
-      darkMode: isDark(), background: S, fontFamily: getComputedStyle(document.body).fontFamily, fontSize: '14px',
+      darkMode: isDark(), background: S, fontFamily: getComputedStyle(document.body).fontFamily, fontSize: Math.round(14 * (parseFloat(v('--scale')) || 1)) + 'px',
       primaryColor: mix(c(0), S, 0.82), primaryBorderColor: c(0), primaryTextColor: I, mainBkg: mix(c(0), S, 0.82), nodeBorder: c(0),
       secondaryColor: mix(c(1), S, 0.82), secondaryBorderColor: c(1), secondaryTextColor: I,
       tertiaryColor: mix(c(2), S, 0.88), tertiaryBorderColor: c(2), tertiaryTextColor: I,

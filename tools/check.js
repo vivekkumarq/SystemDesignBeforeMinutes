@@ -41,6 +41,9 @@ for (const dir of fs.readdirSync(path.join(root, 'content'))) {
   }
 }
 const total = listed.size;
+// The Text size setting scales the root font-size, which px sizes ignore, so keep every font-size in rem/em.
+const css = fs.readFileSync(path.join(root, 'css', 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+for (const [, sel] of css.matchAll(/([^{}]+)\{[^{}]*font-size:[^;}]*\dpx\b/g)) { console.error(`styles.css: px font-size in "${sel.trim()}" won't follow Text size; use rem`); errors++; }
 console.log(`${total - missing.length}/${total} lessons written, ${flows} walkthroughs${missing.length ? `; ${missing.length} still to write` : ''}.`);
 if (process.argv.includes('--missing')) missing.forEach((m) => console.log('  missing ' + m));
 process.exit(errors ? 1 : 0);

@@ -11,7 +11,7 @@ Most lessons open with a step-by-step animated walkthrough. You press Next and w
 - Every Mermaid diagram has a "Step through" mode that reveals it one arrow or message at a time
 - Real-life examples in every lesson, interview angles, quizzes, flashcards and collapsible Q&A
 - Search palette across every lesson (`Ctrl K` or `/`)
-- Display menu: Mono or Sans font, light or dark theme, text size
+- Display menu: Mono or Sans font, light or dark theme, and four text sizes (Small, Default, Large, X-Large). Sizes scale the root font, so every font-size in `css/styles.css` must be in rem; `tools/check.js` fails on px.
 - Course sidebar with per-lesson progress saved in your browser, plus an "In this lesson" list that ticks off sections as you read
 - Works on phones
 
