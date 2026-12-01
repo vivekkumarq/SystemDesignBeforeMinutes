@@ -26,6 +26,16 @@
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
   const PAL = [0, 1, 2, 3, 5, 6, 4, 7].map((n) => `var(--p${n})`);
   const cc = (i) => PAL[i % PAL.length];
+  // Each chapter gets its own look: stage backdrop, connector style, diagram colours and curves.
+  const SKINS = ['blueprint', 'nebula', 'radar', 'dots', 'circuit', 'paper'];
+  const CURVES = ['step', 'basis', 'linear', 'basis', 'step', 'natural'];
+  const skinOf = (ci) => SKINS[ci % SKINS.length];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const smooth = (fn) => {
+    if (!document.startViewTransition || reduceMotion.matches) return fn();
+    document.startViewTransition(fn).ready.catch(() => {}); // a quicker click skips the fade; the page still updates
+  };
+  let curCi = 0;
 
   // ---------- Display: theme, font, text size ----------
   const root = document.documentElement;
@@ -42,9 +52,9 @@
       root.style.setProperty('--fs', size + 'px');
       store.set('sd.size', size);
     } else {
-      root.dataset[what] = v;
+      // Mermaid bakes colours and font into the SVG, so diagrams are drawn again with the new look.
+      smooth(() => { root.dataset[what] = v; paintDisplay(); redrawDiagrams(); });
       store.set('sd.' + what, v);
-      if ($('.diagram')) route(); // diagrams are drawn for one theme and font; redraw them
     }
     paintDisplay();
   }
@@ -60,7 +70,7 @@
       if (ch.part !== part) { part = ch.part; html += `<div class="nav-part">${esc(part)}</div>`; }
       html += `<div class="nav-ch${openChapters.has(ch.slug) ? ' open' : ''}" data-ch="${ch.slug}" style="--cc:${cc(i)}">
         <button type="button" aria-expanded="${openChapters.has(ch.slug)}"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span class="ch-icon">${ch.icon}</span><span class="ch-name"><small>${pad(i + 1)}</small>${esc(ch.title)}</span><span class="ch-count" data-count="${ch.slug}"></span></button>
-        <ul>${ch.lessons.map((l) => `<li><a href="#/l/${l.id}" data-id="${l.id}"><span class="dot"></span><span>${esc(l.title)}</span></a></li>`).join('')}</ul>
+        <div class="nav-ls"><ul>${ch.lessons.map((l) => `<li><a href="#/l/${l.id}" data-id="${l.id}"><span class="dot"></span><span>${esc(l.title)}</span></a></li>`).join('')}</ul></div>
       </div>`;
     });
     nav.innerHTML = html;
@@ -115,7 +125,31 @@
 
   // ---------- Diagrams (Mermaid) with a step-through mode ----------
   let mermaidP = null;
-  async function drawDiagrams(el) {
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v * (1 - t) + hex(b)[i] * t).toString(16).padStart(2, '0')).join('');
+  function diagramTheme(ci) {
+    const cs = getComputedStyle(root), v = (n) => cs.getPropertyValue(n).trim();
+    const c = (k) => v(`--p${[0, 1, 2, 3, 5, 6, 4, 7][(ci + k) % 8]}`);
+    const S = v('--surface'), I = v('--ink');
+    return {
+      darkMode: isDark(), background: S, fontFamily: getComputedStyle(document.body).fontFamily, fontSize: '14px',
+      primaryColor: mix(c(0), S, 0.82), primaryBorderColor: c(0), primaryTextColor: I, mainBkg: mix(c(0), S, 0.82), nodeBorder: c(0),
+      secondaryColor: mix(c(1), S, 0.82), secondaryBorderColor: c(1), secondaryTextColor: I,
+      tertiaryColor: mix(c(2), S, 0.88), tertiaryBorderColor: c(2), tertiaryTextColor: I,
+      lineColor: mix(c(0), I, 0.45), textColor: I, titleColor: I, edgeLabelBackground: S,
+      clusterBkg: mix(c(1), S, 0.93), clusterBorder: mix(c(1), S, 0.5),
+      actorBkg: mix(c(0), S, 0.8), actorBorder: c(0), actorTextColor: I, actorLineColor: mix(c(0), S, 0.35),
+      signalColor: mix(c(0), I, 0.35), signalTextColor: I, labelBoxBkgColor: mix(c(1), S, 0.85), labelBoxBorderColor: c(1), labelTextColor: I, loopTextColor: I,
+      noteBkgColor: mix(c(5), S, 0.8), noteBorderColor: c(5), noteTextColor: I, activationBkgColor: mix(c(2), S, 0.7), activationBorderColor: c(2),
+    };
+  }
+  function redrawDiagrams() {
+    const prose = $('#prose');
+    if (!prose || !$('.diagram[data-src]', prose)) return;
+    $$('.diagram[data-src]', prose).forEach((d) => { const pre = document.createElement('pre'), code = document.createElement('code'); code.className = 'language-mermaid'; code.textContent = d.dataset.src; pre.append(code); d.replaceWith(pre); });
+    drawDiagrams(prose, curCi);
+  }
+  async function drawDiagrams(el, ci = 0) {
     const blocks = $$('pre > code.language-mermaid', el);
     if (!blocks.length) return;
     const nodes = blocks.map((c) => { const d = document.createElement('div'); d.className = 'diagram loading'; d.textContent = 'Drawing diagram…'; const src = c.textContent; c.parentElement.replaceWith(d); return [d, src]; });
@@ -123,8 +157,10 @@
       mermaidP ??= import('https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs').then((m) => m.default);
       const mermaid = await mermaidP;
       const font = getComputedStyle(document.body).fontFamily;
-      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'neutral', fontFamily: font, flowchart: { curve: 'basis' } });
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: diagramTheme(ci), fontFamily: font, flowchart: { curve: CURVES[ci % CURVES.length] } });
       for (const [i, [d, src]] of nodes.entries()) {
+        d.dataset.src = src;
+        PAL.forEach((_, k) => d.style.setProperty(`--d${k + 1}`, cc(ci + k)));
         try { d.innerHTML = (await mermaid.render(`mmd${Date.now()}${i}`, src)).svg; d.classList.remove('loading'); stepper(d); }
         catch { d.textContent = 'This diagram could not be drawn.'; }
       }
@@ -180,7 +216,7 @@
     paint();
   }
 
-  function enhance(el) {
+  function enhance(el, l) {
     // GitHub-style callouts: > [!TIP] Title
     $$('blockquote', el).forEach((bq) => {
       const p = bq.firstElementChild;
@@ -200,7 +236,7 @@
     $$('table', el).forEach((t) => { const w = document.createElement('div'); w.className = 'table-wrap'; t.replaceWith(w); w.append(t); });
     // Walkthroughs: ```flow {...}
     $$('pre > code.language-flow', el).forEach((c) => {
-      try { c.parentElement.replaceWith(Flow.mount(Flow.parse(c.textContent))); }
+      try { c.parentElement.replaceWith(Flow.mount(Flow.parse(c.textContent), l ? { skin: skinOf(l.ci), mark: l.ch.icon } : {})); }
       catch (err) { c.parentElement.insertAdjacentHTML('beforebegin', `<p class="missing">Walkthrough error: ${esc(err.message)}</p>`); }
     });
     // Quizzes: ```quiz [{ "q", "options", "answer", "why" }]
@@ -308,7 +344,7 @@
         <div class="card-foot"><div class="bar"><i style="width:${p}%"></i></div><span>${p ? p + '%' : 'Start'}</span></div></a>`;
     });
     view.innerHTML = html + '</div>';
-    $('#heroDemo').append(Flow.mount(Flow.parse(DEMO), { compact: true, auto: true }));
+    $('#heroDemo').append(Flow.mount(Flow.parse(DEMO), { compact: true, auto: true, skin: 'nebula' }));
     document.title = 'SystemDesignBeforeMinutes — System Design, Explained';
     markActive(null);
   }
@@ -336,7 +372,8 @@
     const prev = LESSONS[l.n - 1], next = LESSONS[l.n + 1];
     document.title = `${l.title} — SystemDesignBeforeMinutes`;
     markActive(id);
-    view.innerHTML = `<div class="lesson" style="--cc:${cc(l.ci)}">
+    curCi = l.ci;
+    view.innerHTML = `<div class="lesson" data-skin="${skinOf(l.ci)}" style="--cc:${cc(l.ci)}">
       <header class="lesson-head" data-icon="${l.ch.icon}"><div class="crumbs"><a href="#/c/${l.ch.slug}">${pad(l.ci + 1)}. ${esc(l.ch.title)}</a><span>/</span><span>Lesson ${l.li + 1} of ${l.ch.lessons.length}</span></div><h1>${esc(l.title)}</h1><div class="meta" id="meta"><span class="tag ${l.kind}">${KIND_LABEL[l.kind]}</span></div></header>
       <div id="heroFlow"></div>
       <div class="lesson-wrap"><article>
@@ -363,7 +400,7 @@
       return;
     }
     prose.innerHTML = marked.parse(md);
-    enhance(prose);
+    enhance(prose, l);
     // The first walkthrough is the lesson's centrepiece: lift it above the text, full width.
     const flow = $('.flow', prose);
     if (flow) $('#heroFlow').append(flow);
@@ -382,16 +419,18 @@
       }), { rootMargin: '-80px 0px -70% 0px' });
       hs.forEach((h) => tocObserver.observe(h));
     }
-    drawDiagrams(prose);
+    drawDiagrams(prose, l.ci);
   }
 
   function route() {
     const h = location.hash.slice(1) || '/';
     const [, type, ...rest] = h.split('/');
-    window.scrollTo(0, 0);
-    if (type === 'l') lesson(rest.join('/'));
-    else if (type === 'c') chapter(rest[0]);
-    else home();
+    smooth(() => {
+      window.scrollTo(0, 0);
+      if (type === 'l') lesson(rest.join('/')); // not awaited: the fade covers the page frame, then the text rises in
+      else if (type === 'c') chapter(rest[0]);
+      else home();
+    });
   }
   addEventListener('hashchange', route);
 
