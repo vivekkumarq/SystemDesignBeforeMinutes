@@ -33,7 +33,10 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const smooth = (fn) => {
     if (!document.startViewTransition || reduceMotion.matches) return fn();
-    document.startViewTransition(fn).ready.catch(() => {}); // a quicker click skips the fade; the page still updates
+    let done = false;
+    const once = () => { if (!done) { done = true; fn(); } };
+    document.startViewTransition(once).ready.catch(() => {}); // a quicker click skips the fade; the page still updates
+    setTimeout(once, 200); // the fade waits for a painted frame; if the window isn't painting, update anyway
   };
   let curCi = 0;
 

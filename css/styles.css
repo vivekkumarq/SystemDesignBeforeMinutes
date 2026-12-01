@@ -350,7 +350,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .diagram.loading { color: var(--muted); font-size: .85rem; }
 
 /* ---------- Walkthrough player ---------- */
-.flow { --req: var(--p2); --back: var(--p5); --err: var(--bad); container-type: inline-size; position: relative; margin: 0 0 1.6em; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; outline-offset: 3px; }
+.flow { --req: var(--p2); --back: var(--p5); --err: var(--bad); container: flow / inline-size; position: relative; margin: 0 0 1.6em; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; outline-offset: 3px; }
 .flow:focus-visible { border-radius: 22px; }
 .flow-head { display: flex; align-items: center; gap: 10px; padding: 11px 14px 11px 16px; border-bottom: 1px solid var(--line); }
 .flow-kicker { flex: none; font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cc, var(--accent)); background: color-mix(in srgb, var(--cc, var(--accent)) 13%, transparent); padding: 3px 9px; border-radius: 99px; }
@@ -371,7 +371,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .fm.bad.changed { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
 @keyframes bump { 40% { transform: scale(1.06); } }
 .flow-body { display: grid; grid-template-columns: minmax(0, 1fr); }
-.flow-stage { position: relative; margin: 12px; aspect-ratio: 16 / 10; min-height: 250px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+.flow-stage { container: stage / inline-size; position: relative; margin: 12px; aspect-ratio: 16 / 10; min-height: 250px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
   background-color: color-mix(in srgb, var(--bg) 60%, var(--surface));
   background-image: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--cc, var(--p0)) 12%, transparent), transparent 65%), radial-gradient(var(--dot) 1.2px, transparent 1.2px);
   background-size: 100% 100%, 20px 20px; }
@@ -478,13 +478,22 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .flow-line li.now i { border-color: var(--cc, var(--accent)); color: var(--cc, var(--accent)); transform: scale(1.15); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cc, var(--accent)) 20%, transparent); }
 .flow-line span { font-size: .66rem; line-height: 1.25; color: var(--muted); text-align: center; }
 .flow-line li.now span { color: var(--ink); font-weight: 700; }
-@container (min-width: 700px) {
+/* The narration panel goes beside the stage only when the stage still gets 500px+ */
+@container flow (min-width: 860px) {
   .flow:not(.compact) .flow-body { grid-template-columns: minmax(0, 1fr) 300px; }
   .flow:not(.compact) .flow-panel { border-top: 0; border-left: 1px solid var(--line); }
   .flow:not(.compact) .flow-stage { margin-right: 12px; }
 }
-@container (max-width: 520px) {
+@container flow (max-width: 520px) {
   .flow-stage { aspect-ratio: 4 / 3.7; margin: 10px; }
+  .flow-stage[data-mark]::after { font-size: 3.5rem; }
+  .flow-legend { display: none; }
+  .flow-ctl span { display: none; }
+  .flow-line li { flex-basis: 64px; }
+  .flow-line span { display: none; }
+}
+/* Node sizes follow the stage's own width, wherever the stage ends up */
+@container stage (max-width: 520px) {
   .flow-canvas { inset: 14% 12% 20%; }
   .fi { width: 34px; height: 34px; font-size: 1rem; border-radius: 11px; }
   .k-person .fi, .k-orb .fi { border-radius: 50%; }
@@ -494,17 +503,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .k-store .fi { border-radius: 50% / 24%; }
   .k-store .fi::before { height: 10px; }
   .fn.hot::before { width: 34px; height: 34px; }
-  .flow-stage[data-mark]::after { font-size: 3.5rem; }
   .fl { font-size: .56rem; padding: 1px 5px; max-width: 66px; }
   .fchip { font-size: .58rem; padding: 2px 6px; }
   .fb { font-size: .58rem; }
-  .flow-legend { display: none; }
-  .flow-ctl span { display: none; }
-  .flow-line li { flex-basis: 64px; }
-  .flow-line span { display: none; }
 }
-@container (min-width: 1000px) { .flow-stage { aspect-ratio: 2.1 / 1; } }
-@container (min-width: 640px) { .flow.compact .flow-stage { aspect-ratio: 2.4 / 1; } }
+@container flow (min-width: 1000px) { .flow-stage { aspect-ratio: 2.1 / 1; } }
+@container flow (min-width: 640px) { .flow.compact .flow-stage { aspect-ratio: 2.4 / 1; } }
 .flow.compact .flow-panel { padding: 10px 16px 12px; gap: 4px; min-height: 108px; }
 .flow.compact .flow-panel h4 { font-size: .98rem; }
 .flow.compact .fp-say { font-size: .82rem; }
