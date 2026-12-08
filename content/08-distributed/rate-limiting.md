@@ -82,6 +82,12 @@ estimate = 30 + 80 × 0.75 = 90 → allowed
 - **Smooths the boundary problem** with only two counters per client.
 - Slightly approximate (assumes the previous window's requests were evenly spread), which is good enough in practice and widely used.
 
+See the difference for yourself. Run the same traffic through a token bucket, a fixed window and a sliding window, and watch how many requests get through.
+
+```sim
+rate-limiting
+```
+
 ## Comparison
 
 | Algorithm | Bursts | Accuracy | Memory per client | Best for |

@@ -82,6 +82,12 @@ flowchart LR
 | Latency-sensitive, uneven server health | Least response time / power of two choices |
 | Need the same client on the same server | Consistent hashing on a user or session key |
 
+Now try the algorithms yourself. Change the traffic, switch between round robin and least connections, and crash a server with health checks on and off.
+
+```sim
+load-balancing
+```
+
 ## Sticky sessions
 
 Sticky sessions (session affinity) pin a user to one server, usually via a cookie the load balancer sets.

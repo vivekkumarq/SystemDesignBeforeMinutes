@@ -75,6 +75,12 @@ With only a few servers, their random positions on the ring leave very uneven ar
 > [!REAL] Each depot runs several counters around the ring
 > Instead of one spot on the ring, each server takes 100–200 spots scattered around it. Load evens out, and a bigger server can simply take more spots.
 
+Try it: add and remove servers under each strategy, and count how many keys have to move.
+
+```sim
+consistent-hashing
+```
+
 ## Lookup in code
 
 ```java

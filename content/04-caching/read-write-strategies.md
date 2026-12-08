@@ -61,6 +61,12 @@ Cache-aside and read-through behave the same from the data's point of view. The 
 > [!REAL] The library's front desk
 > You ask the desk for a book; if it isn't on the shelf behind them, *they* go to the store room and fetch it. The cache itself loads from the database; the app only talks to the cache.
 
+Here is cache-aside running live. Push the traffic up, change the TTL, flush the cache, and watch what the database has to absorb.
+
+```sim
+caching
+```
+
 ## Write strategies
 
 ### Write-through
