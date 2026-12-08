@@ -25,6 +25,12 @@ A message queue sits between the services that create work and the ones that do 
 > [!REAL] The token system at a bank
 > You take a token and sit down; the clerks call tokens as they're free. Customers don't crowd the counter, and the bank can open more counters when the hall fills up. When Flipkart's sale starts, orders go into queues so downstream systems aren't flattened by the spike.
 
+Watch a queue absorb a spike. Start a sale, take the workers down, or remove the queue entirely and see what changes.
+
+```sim
+message-queue
+```
+
 ## Core patterns
 
 ### Point-to-point (work queue / competing consumers)

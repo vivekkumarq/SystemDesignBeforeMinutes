@@ -111,6 +111,12 @@ To survive a whole region failing, run in at least two. Costly and complex (data
 > [!REAL] A second office in another city
 > A company with offices in Mumbai and Hyderabad keeps working if a flood shuts the Mumbai office. AWS's us-east-1 region has had several big outages; companies that also ran in another region stayed up.
 
+Here is why timeouts and circuit breakers matter. Make the payments service slow or hang, and watch it take the whole shop down unless the breaker steps in.
+
+```sim
+circuit-breaker
+```
+
 ## Disaster recovery terms
 
 - **RTO (Recovery Time Objective):** how quickly service must be restored.

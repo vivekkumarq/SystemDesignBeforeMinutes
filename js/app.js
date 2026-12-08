@@ -67,7 +67,7 @@
         <div class="nav-ls"><ul>${ch.lessons.map((l) => `<li><a href="#/l/${l.id}" data-id="${l.id}"><span class="dot"></span><span>${esc(l.title)}</span></a></li>`).join('')}</ul></div>
       </div>`;
     });
-    nav.innerHTML = html;
+    nav.innerHTML = `<a class="nav-lab" href="#/lab">🧪 <span>Simulation lab</span><small>${Sim.list().length} live</small></a>` + html;
     $('#sideTotal').textContent = `${LESSONS.length} lessons`;
     nav.onclick = (e) => {
       const b = e.target.closest('.nav-ch > button');
@@ -233,6 +233,12 @@
       try { c.parentElement.replaceWith(Flow.mount(Flow.parse(c.textContent), l ? { skin: skinOf(l.ci), mark: l.ch.icon } : {})); }
       catch (err) { c.parentElement.insertAdjacentHTML('beforebegin', `<p class="missing">Walkthrough error: ${esc(err.message)}</p>`); }
     });
+    // Live simulations: ```sim <id>
+    $$('pre > code.language-sim', el).forEach((c) => {
+      const id = c.textContent.trim();
+      if (Sim.has(id)) c.parentElement.replaceWith(Sim.mount(id));
+      else c.parentElement.insertAdjacentHTML('beforebegin', `<p class="missing">No simulation called ${esc(id)}</p>`);
+    });
     // Quizzes: ```quiz [{ "q", "options", "answer", "why" }]
     $$('pre > code.language-quiz', el).forEach((c) => {
       let qs; try { qs = JSON.parse(c.textContent); } catch { return; }
@@ -287,20 +293,6 @@
   const view = $('#view');
   const icon = { arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>', check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>' };
 
-  const DEMO = {
-    title: 'What happens when you tap “Place order”',
-    metrics: ['Time so far'],
-    nodes: { u: '📱 You@4,52', lb: '⚖️ Load balancer@33,52', a: '🖥️ App server@62,22', c: '⚡ Cache@95,22', d: '🗄️ Database@95,82', q: '📨 Queue@62,82' },
-    steps: [
-      { t: 'Tap', s: 'Your phone sends the order to the nearest data centre.', go: 'u>lb: POST /order', m: { 'Time so far': '30 ms' } },
-      { t: 'Route', s: 'The load balancer picks a healthy app server.', go: ['u>lb: POST /order', 'lb>a'], m: { 'Time so far': '32 ms' } },
-      { t: 'Cache', s: 'Prices come from memory: about one millisecond.', go: ['a>c: price?', 'c>a: hit · 1 ms'], m: { 'Time so far': '+35 ms' } },
-      { t: 'Save', s: 'The order itself must survive a crash, so it goes to the database.', go: ['a>d: INSERT', 'd>a: saved'], m: { 'Time so far': '60 ms' } },
-      { t: 'Queue', s: 'SMS, rider search and receipts wait in a queue, not on you.', go: 'a>q: order.placed', m: { 'Time so far': '62 ms' } },
-      { t: 'Reply', s: '“Order placed” appears in well under a second.', go: ['a>lb: 201 Created', 'lb>u'], m: { 'Time so far': '+95 ms' } },
-    ],
-  };
-
   function home() {
     const last = byId.get(store.get('sd.last', ''));
     const next = last || LESSONS.find((l) => !done.has(l.id)) || LESSONS[0];
@@ -308,7 +300,7 @@
       <div class="hero-copy">
         <span class="eyebrow">✦ ${LESSONS.length} lessons · ${COURSE.length} chapters · free</span>
         <h1>System design you can <span>watch happen</span>.</h1>
-        <p>Click through each idea one step at a time: requests travel, servers fail, caches answer. Every lesson is in plain language, with real-life examples, interview angles and a quiz.</p>
+        <p>Don't just read about load balancers and caches: push traffic at them, crash a server and watch what happens. Every lesson is in plain language, with step-by-step walkthroughs, real-life examples, interview angles and a quiz.</p>
         <div class="hero-actions">
           <a class="btn primary" href="#/l/${next.id}">${last ? 'Continue: ' + esc(next.title) : done.size ? 'Pick up where you left off' : 'Start the course'} ${icon.arrow}</a>
           <a class="btn" href="#/c/17-revision">Interview tomorrow? Revise</a>
@@ -321,7 +313,8 @@
       </div>
       <div class="hero-demo" id="heroDemo"></div>
     </section>
-    <div class="features">${[['▶', 'Step-by-step walkthroughs', 'Press Next and watch each request move through the system.', 0], ['🔀', 'Clickable diagrams', 'Every diagram can be stepped through, one arrow at a time.', 2], ['🌍', 'Real-life examples', 'Swiggy, UPI, IRCTC, Netflix, WhatsApp: ideas you already use.', 1], ['🎯', 'Interview ready', 'What to say, the traps, and a quiz at the end of each chapter.', 4]]
+    <a class="lab-banner" href="#/lab"><i>🧪</i><span><b>The simulation lab: ${Sim.list().length} systems you can break</b><small>Load balancing, caching, rate limiting, queues, circuit breakers and consistent hashing, running live with real numbers.</small></span><span>Open the lab →</span></a>
+    <div class="features">${[['🧪', 'Live simulations', 'Change the traffic, crash a server, flush the cache, and watch the numbers react.', 0], ['▶', 'Step-by-step walkthroughs', 'Press Next and watch each request move through the system.', 2], ['🌍', 'Real-life examples', 'Swiggy, UPI, IRCTC, Netflix, WhatsApp: ideas you already use.', 1], ['🎯', 'Interview ready', 'What to say, the traps, and a quiz at the end of each chapter.', 4]]
       .map(([i, b, t, c]) => `<div class="feature" style="--cc:${cc(c)}"><i>${i}</i><div><b>${b}</b><small>${t}</small></div></div>`).join('')}</div>`;
     let part = '';
     COURSE.forEach((ch, i) => {
@@ -338,8 +331,32 @@
         <div class="card-foot"><div class="bar"><i style="width:${p}%"></i></div><span>${p ? p + '%' : 'Start'}</span></div></a>`;
     });
     view.innerHTML = html + '</div>';
-    $('#heroDemo').append(Flow.mount(Flow.parse(DEMO), { compact: true, auto: true, skin: 'nebula' }));
+    $('#heroDemo').append(Sim.mount('load-balancing', { compact: true }));
+    $('#heroDemo').insertAdjacentHTML('beforeend', '<a class="sim-more" href="#/lab/load-balancing">Try it: spike the traffic or crash a server. The full load-balancing lab →</a>');
     document.title = 'SystemDesignBeforeMinutes — System Design, Explained';
+    markActive(null);
+  }
+
+  // The simulation lab: #/lab lists every simulation, #/lab/<id> runs one full size.
+  function lab(id) {
+    const sims = Sim.list();
+    const one = sims.find((x) => x.id === id);
+    const card = (x, i) => `<a class="lab-card" href="#/lab/${x.id}" style="--cc:${cc(i)}"><small>${esc(x.area)}</small><b>${esc(x.title)}</b><p>${esc(x.blurb)}</p></a>`;
+    if (!one) {
+      view.innerHTML = `<div class="crumbs"><a href="#/">Home</a><span>/</span><span>Simulation lab</span></div>
+        <header class="lab-head"><span class="tag">🧪 ${sims.length} live simulations</span><h1>Break it and watch</h1>
+        <p>Each one is a small working system. Push the traffic, crash a server, flush the cache or flip a setting, and see what happens next. The numbers are simplified models, tuned so the behaviour is easy to see.</p></header>
+        <div class="lab-grid">${sims.map(card).join('')}</div>`;
+      document.title = 'Simulation lab — SystemDesignBeforeMinutes';
+    } else {
+      const l = byId.get(one.lesson), i = sims.indexOf(one);
+      view.innerHTML = `<div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/lab">Simulation lab</a><span>/</span><span>${esc(one.area)}</span></div>
+        <div id="labSim"></div>
+        ${l ? `<p>Want the full explanation? Read the lesson: <a href="#/l/${l.id}">${esc(l.title)}</a>.</p>` : ''}
+        <nav class="pager">${i > 0 ? `<a class="prev" href="#/lab/${sims[i - 1].id}"><small>← Previous</small><b>${esc(sims[i - 1].title)}</b></a>` : ''}${i < sims.length - 1 ? `<a class="next" href="#/lab/${sims[i + 1].id}"><small>Next →</small><b>${esc(sims[i + 1].title)}</b></a>` : ''}</nav>`;
+      $('#labSim').append(Sim.mount(one.id));
+      document.title = `${one.title} — Simulation lab`;
+    }
     markActive(null);
   }
 
@@ -423,6 +440,7 @@
       window.scrollTo(0, 0);
       if (type === 'l') lesson(rest.join('/')); // not awaited: the fade covers the page frame, then the text rises in
       else if (type === 'c') chapter(rest[0]);
+      else if (type === 'lab') lab(rest[0]);
       else home();
     });
   }
@@ -437,7 +455,7 @@
   // ---------- Search palette ----------
   const palette = $('#palette'), input = $('#search'), results = $('#searchResults');
   let index = null, sel = -1;
-  const plain = (md) => md.replace(/\]\([^)]*\)/g, ']').replace(/```(quiz|cards|flow|mermaid)[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[#>*_`|\[\]()!-]+/g, ' ').replace(/\s+/g, ' ');
+  const plain = (md) => md.replace(/\]\([^)]*\)/g, ']').replace(/```(quiz|cards|flow|mermaid|sim)[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[#>*_`|\[\]()!-]+/g, ' ').replace(/\s+/g, ' ');
   function buildIndex() {
     index ??= Promise.all(LESSONS.map(async (l) => {
       const md = (await loadMd(l.id)) || '';
