@@ -25,10 +25,11 @@
     area: 'Scaling',
     blurb: 'Round robin vs least connections, health checks, crashes and traffic spikes.',
     lesson: '02-scalability/load-balancing',
+    tall: 1.35, // four servers stacked need more height
     intro: 'Requests arrive at one address, and the load balancer spreads them over four web servers. <b>web-4 is an older machine</b> that handles half as much as the others.',
     nodes: {
       users: { x: 0, y: 50, label: '👥 Users' },
-      lb: { x: 36, y: 50, label: '⚖️ Load balancer' },
+      lb: { x: 40, y: 50, label: '⚖️ Load balancer' },
       w0: { x: 100, y: 12, label: '🖥️ web-1' },
       w1: { x: 100, y: 37, label: '🖥️ web-2' },
       w2: { x: 100, y: 63, label: '🖥️ web-3' },
@@ -81,7 +82,7 @@
       if (k === 'users') return `${Math.round(s.rate || p.rate)} req/s${s.spike > 0 ? ' · spike!' : ''}`;
       if (k === 'lb') return { rr: 'round robin', least: 'least busy first', random: 'random' }[p.algo] + (p.hc ? '' : ' · no checks');
       const i = +k[1];
-      return s.down[i] ? 'DOWN' : `${pc(clamp(s.inr[i] / CAPS[i], 0, 9))} busy · ${CAPS[i]}/s max`;
+      return s.down[i] ? 'DOWN' : `${pc(clamp(s.inr[i] / CAPS[i], 0, 9))} busy`;
     },
     load: (s, k) => (k[0] === 'w' ? clamp(s.inr[+k[1]] / CAPS[+k[1]], 0, 1) : null),
     status: (s, k) => (k[0] === 'w' ? (s.down[+k[1]] ? 'down' : s.inr[+k[1]] > CAPS[+k[1]] ? 'hot' : '') : ''),
@@ -203,8 +204,8 @@
     lesson: '08-distributed/rate-limiting',
     intro: 'Every request passes a rate limiter. Over the limit, it answers <b>429 Too Many Requests</b> instead of passing the request on. The three algorithms disagree about bursts.',
     nodes: {
-      client: { x: 0, y: 40, label: '📱 One client' },
-      lim: { x: 48, y: 40, label: '🚦 Rate limiter' },
+      client: { x: 0, y: 50, label: '📱 One client' },
+      lim: { x: 48, y: 50, label: '🚦 Rate limiter' },
       api: { x: 100, y: 18, label: '🖥️ API' },
       x: { x: 100, y: 82, label: '⛔ 429 reply' },
     },
@@ -455,6 +456,7 @@
     return (h >>> 0) / 4294967296; };
   const KEYS = Array.from({ length: 72 }, (_, i) => ({ id: 'user:' + (i * 7919 + 13), h: fnv('user:' + (i * 7919 + 13)) }));
   const COLORS = ['--p0', '--p1', '--p2', '--p3', '--p4', '--p6', '--p7', '--p5'];
+  const col = (sv) => `var(${COLORS[(sv - 1) % COLORS.length]})`;
   function owners(strategy, servers) {
     if (strategy === 'mod') return KEYS.map((k) => servers[Math.floor(k.h * 4294967296) % servers.length]);
     const v = strategy === 'vnodes' ? 40 : 1;
@@ -497,28 +499,27 @@
       s.counts = counts;
     },
     render(s, p) {
-      const cx = 300, cy = 200, r = 150;
-      const pos = (h, rr) => [cx + rr * Math.sin(h * 2 * Math.PI), cy - rr * Math.cos(h * 2 * Math.PI)];
-      const col = (sv) => `var(${COLORS[(sv - 1) % COLORS.length]})`;
-      let g = `<circle cx="${cx}" cy="${cy}" r="${r}" class="ring"/>`;
+      // The ring only: shapes, no text. Labels and counts live in the HTML panel beside it.
+      const c = 200, r = 165;
+      const pos = (h, rr) => [c + rr * Math.sin(h * 2 * Math.PI), c - rr * Math.cos(h * 2 * Math.PI)];
+      let g = `<circle cx="${c}" cy="${c}" r="${r}" class="ring"/>`;
       if (p.strategy !== 'mod') {
         const v = p.strategy === 'vnodes' ? 40 : 1;
-        s.servers.forEach((sv) => { for (let j = 0; j < v; j++) { const [x1, y1] = pos(fnv(`server-${sv}#${j}`), r - (v > 1 ? 8 : 14)), [x2, y2] = pos(fnv(`server-${sv}#${j}`), r + (v > 1 ? 8 : 14)); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col(sv)}" stroke-width="${v > 1 ? 2 : 6}" stroke-linecap="round"/>`; } });
-      } else g += `<text x="${cx}" y="${cy + 6}" class="ring-note">server = hash(key) mod ${s.servers.length}</text>`;
+        s.servers.forEach((sv) => { for (let j = 0; j < v; j++) { const h = fnv(`server-${sv}#${j}`), [x1, y1] = pos(h, r - (v > 1 ? 9 : 16)), [x2, y2] = pos(h, r + (v > 1 ? 9 : 16)); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col(sv)}" stroke-width="${v > 1 ? 2.5 : 7}" stroke-linecap="round"/>`; } });
+      }
       KEYS.forEach((k, i) => {
         const [x, y] = pos(k.h, r);
         const moved = s.flash > 0 && s.moved.has(i);
         g += `<circle cx="${x}" cy="${y}" r="${moved ? 9 : 6}" fill="${col(s.own[i])}" class="key${moved ? ' moved' : ''}"/>`;
       });
-      const bw = 300;
-      s.servers.forEach((sv, i) => {
-        const y = 50 + i * 40, n = s.own.filter((o) => o === sv).length, fair = KEYS.length / s.servers.length;
-        g += `<text x="560" y="${y + 18}" class="bar-l">server ${sv}</text><rect x="650" y="${y + 4}" width="${bw}" height="20" rx="5" class="bar-bg"/>
-          <rect x="650" y="${y + 4}" width="${(bw * n) / KEYS.length * 2.2}" height="20" rx="5" fill="${col(sv)}" class="bar-f"/>
-          <text x="${660 + (bw * n) / KEYS.length * 2.2}" y="${y + 19}" class="bar-n">${n} keys</text>`;
-        if (i === 0) g += `<line x1="${650 + (bw * fair) / KEYS.length * 2.2}" x2="${650 + (bw * fair) / KEYS.length * 2.2}" y1="44" y2="${50 + s.servers.length * 40}" class="fair"/><text x="${650 + (bw * fair) / KEYS.length * 2.2}" y="38" class="fair-l">fair share</text>`;
-      });
       return g;
+    },
+    bars(s, p) {
+      const counts = s.servers.map((sv) => s.own.filter((o) => o === sv).length);
+      const fair = KEYS.length / s.servers.length, max = Math.max(...counts, fair) * 1.1;
+      return `<p class="bars-h">${p.strategy === 'mod' ? `server = hash(key) mod ${s.servers.length}` : p.strategy === 'ring' ? 'one point per server on the ring' : '40 points per server on the ring'}</p>
+        ${s.servers.map((sv, i) => `<div class="bar-row"><span><i style="background:${col(sv)}"></i>server ${sv}</span><div class="bar-t"><i style="width:${(counts[i] / max) * 100}%;background:${col(sv)}"></i><em style="left:${(fair / max) * 100}%"></em></div><b>${counts[i]}</b></div>`).join('')}
+        <p class="bars-f"><em></em> fair share: ${fair.toFixed(1)} keys each${s.flash > 0 ? ` · <strong>${s.moved.size} keys just moved</strong>` : ''}</p>`;
     },
     metrics: [
       { key: 'n', label: 'Servers', fmt: (v) => v },
@@ -553,20 +554,20 @@
     s.p = p;
     let speed = 1, paused = false, visible = true, hist = [], histT = 0, uiT = 0;
     const compact = !!opts.compact;
-    // The compact version is drawn smaller on the page, so its boxes and text are bigger in the drawing.
-    const big = compact || matchMedia('(max-width: 700px)').matches; // phones get the same bigger boxes
-    const H = big && !d.custom ? 540 : 400, NW = big ? 250 : 230, NH = big ? 92 : 70;
-    const FL = big ? 22 : 17, FS = big ? 17 : 13, fit = Math.floor((NW - 28) / (FS * 0.62));
-    const clip = (t) => (t.length > fit ? t.slice(0, fit - 1) + '…' : t);
+    // Boxes are HTML laid over the drawing, so their text renders at real, sharp sizes. The SVG
+    // underneath only carries the connecting lines and the moving dots. Phones get a taller stage.
+    const phone = matchMedia('(max-width: 600px)').matches;
+    const H = Math.round((phone ? 1000 : compact ? 520 : 400) * (d.tall || 1)), NW = phone ? 250 : compact ? 250 : 230, NH = phone ? 170 : compact ? 100 : 76;
+    const DOT = phone ? 14 : compact ? 9 : 7;
 
     const el = document.createElement('div');
     el.className = 'sim' + (compact ? ' compact' : '');
     el.dataset.sim = id;
     const xy = (k) => [d.nodes[k].x / 100 * (W - NW - 24) + NW / 2 + 12, d.nodes[k].y / 100 * (H - NH - 24) + NH / 2 + 12];
-    const stage = d.custom ? '' : d.edges.map(([a, b]) => { const [x1, y1] = xy(a), [x2, y2] = xy(b); return `<line class="se" data-e="${a}-${b}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join('')
-      + Object.entries(d.nodes).map(([k, n]) => { const [x, y] = xy(k); return `<g class="sn" data-n="${k}" transform="translate(${x - NW / 2},${y - NH / 2})">
-        <rect class="sn-box" width="${NW}" height="${NH}" rx="14"/><text class="sn-l" x="14" y="${Math.round(NH * 0.4)}" style="font-size:${FL}px">${esc(n.label)}</text><text class="sn-s" x="14" y="${Math.round(NH * 0.7)}" style="font-size:${FS}px"></text>
-        <rect class="sn-bg" x="14" y="${NH - 11}" width="${NW - 28}" height="4" rx="2"/><rect class="sn-bar" x="14" y="${NH - 11}" width="0" height="4" rx="2"/></g>`; }).join('');
+    const stage = d.custom
+      ? `<div class="sim-ring"><svg viewBox="0 0 400 400" role="img" aria-label="${esc(d.title)}"><g class="sim-g"></g></svg><div class="sim-bars"></div></div>`
+      : `<div class="sim-stage" style="aspect-ratio:${W}/${H}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g>${d.edges.map(([a, b]) => { const [x1, y1] = xy(a), [x2, y2] = xy(b); return `<line class="se" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join('')}</g><g class="sim-dots"></g></svg>
+        ${Object.entries(d.nodes).map(([k, n]) => { const [x, y] = xy(k); return `<div class="sn" data-n="${k}" style="left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(NW / W) * 100}%"><b class="sn-l">${esc(n.label)}</b><span class="sn-s"></span><i class="sn-bar"><i></i></i></div>`; }).join('')}</div>`;
     const ctl = (c) => {
       if (c.type === 'range') return `<label class="sc" data-c="${c.key}"><span>${esc(c.label)}<b data-v></b></span><input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${p[c.key]}"></label>`;
       if (c.type === 'toggle') return `<label class="sc sc-t" data-c="${c.key}"><span>${esc(c.label)}${c.help ? `<small>${esc(c.help)}</small>` : ''}</span><input type="checkbox" role="switch" ${p[c.key] ? 'checked' : ''}></label>`;
@@ -577,7 +578,7 @@
         <span class="sim-speed" role="group" aria-label="Speed"><button type="button" data-sp="0" title="Pause (space)">❚❚</button><button type="button" data-sp="0.5">½×</button><button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="2">2×</button></span></div>
       ${compact ? '' : `<p class="sim-intro">${d.intro}</p>`}
       <div class="sim-body"><div class="sim-main">
-        <svg class="sim-stage${d.custom ? ' custom' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.title)}"><g class="sim-dots"></g><g class="sim-g">${stage}</g></svg>
+        ${stage}
         ${d.legend ? `<div class="sim-legend">${Object.entries(d.legend).map(([k, v]) => `<span class="lg ${k}"><i></i>${esc(v)}</span>`).join('')}</div>` : ''}
         <div class="sim-metrics">${d.metrics.map((m) => `<div class="sm" data-m="${m.key}"><b>–</b><small>${esc(m.label)}</small></div>`).join('')}</div>
         ${d.chart && !compact ? `<div class="sim-chart"><div class="sch-head">${d.chart.series.map(([k, l, c]) => `<span style="--c:var(${c})"><i></i>${esc(l)}</span>`).join('')}<em>last 60 s · up to <b data-max></b></em></div><svg viewBox="0 0 600 110" preserveAspectRatio="none">${d.chart.series.map(([k, , c]) => `<polyline data-s="${k}" style="stroke:var(${c})"/>`).join('')}</svg></div>` : ''}
@@ -615,7 +616,7 @@
         if (d.onParam) Object.keys(t.set || {}).forEach((k) => d.onParam(s, p, k));
         if (t.act) d.actions.find((x) => x.id === t.act).run(s, p);
         paused = false; syncControls(); paint();
-        $('.sim-stage').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+        $('.sim-stage, .sim-ring').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
       }
     });
     syncControls();
@@ -638,7 +639,7 @@
         const [path, kind] = k.split('|');
         for (let i = 0; i < whole && dots.length < 90; i++) {
           const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          c.setAttribute('r', '7'); c.setAttribute('class', 'sd ' + kind);
+          c.setAttribute('r', DOT); c.setAttribute('class', 'sd ' + kind);
           dotsG.append(c);
           const pts = path.split('>').map(xy).map(([x, y]) => [x + (Math.random() - 0.5) * 18, y + (Math.random() - 0.5) * 14]);
           dots.push({ el: c, pts, t: -Math.random() * 0.25, kind });
@@ -663,14 +664,14 @@
 
     // ---- painting numbers and boxes (a few times a second is plenty)
     function paint() {
-      if (d.custom) g.innerHTML = d.render(s, p);
+      if (d.custom) { g.innerHTML = d.render(s, p); $('.sim-bars').innerHTML = d.bars(s, p); }
       else Object.keys(d.nodes).forEach((k) => {
         const n = el.querySelector(`[data-n="${k}"]`);
-        n.querySelector('.sn-s').textContent = clip(d.sub(s, k, p));
-        const l = d.load ? d.load(s, k, p) : null;
-        n.querySelector('.sn-bar').setAttribute('width', l == null ? 0 : (NW - 28) * l);
-        n.querySelector('.sn-bg').style.display = l == null ? 'none' : '';
-        n.setAttribute('class', 'sn ' + (d.status ? d.status(s, k, p) : ''));
+        n.querySelector('.sn-s').textContent = d.sub(s, k, p);
+        const l = d.load ? d.load(s, k, p) : null, bar = n.querySelector('.sn-bar');
+        bar.hidden = l == null;
+        if (l != null) bar.firstChild.style.width = l * 100 + '%';
+        n.className = 'sn ' + (d.status ? d.status(s, k, p) : '');
       });
       d.metrics.forEach((m) => {
         const v = s.m[m.key], box = el.querySelector(`[data-m="${m.key}"]`);
